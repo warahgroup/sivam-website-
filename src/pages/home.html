@@ -1,5 +1,6 @@
 <section class="hero" data-hero>
   <div class="hero__thoranam" data-speed="-0.25">{{thoranam}}</div>
+  <div class="hero__gopuram" aria-hidden="true" data-speed="0.55">{{gopuramSil}}</div>
   <div class="hero__temple" aria-hidden="true" data-speed="0.35">{{templeImgEager}}</div>
   <div class="hero__sun" aria-hidden="true" data-speed="0.5"></div>
   <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -12,26 +13,51 @@
         <span class="ln"><span><em>in Thanjavur,</em></span></span>
         <span class="ln"><span>done with heart.</span></span>
       </h1>
-      <p class="hero__tamil fade-up" lang="ta">{{tamilTagline}}</p>
-      <p class="hero__lede">From the pandhal at the gate to the pandhi in the dining hall, Sivam Events &amp; Decors has dressed Thanjavur's mahals for {{years}} years. Stages, flowers, catering and every detail in between.</p>
+      <blockquote class="hero__quote fade-up"><p>“{{quoteEn}}”</p></blockquote>
+      <p class="hero__lede">From the welcome arch at the gate to the banana-leaf meal in the dining hall, Sivam Events &amp; Decors has dressed Thanjavur's mahals for {{years}} years. Stages, flowers, catering and every detail in between.</p>
       <div class="hero__cta fade-up">
         <button class="btn magnetic" type="button" data-book><span>Book a meet</span></button>
         <a class="btn btn--ghost magnetic" href="{{tel1}}"><span>Call {{phone1}}</span></a>
       </div>
     </div>
     <div class="hero__reel" data-speed="-0.1">
+      <div class="reel-frame" aria-hidden="true">{{archFrame}}</div>
       <div class="reel" data-reel>
-        <video class="reel__video" playsinline preload="none" poster="{{heroPoster}}" width="540" height="960" aria-label="Sivam stage decoration showreel">
-          <source src="/assets/video/sivam-showreel-dummy.mp4" type="video/mp4">
+        <video class="reel__video" playsinline preload="none" poster="{{heroPoster}}" width="540" height="960" aria-label="Sivam stage decoration reel">
+          <source src="{{heroVideo}}" type="video/mp4">
         </video>
-        <button class="reel__play" type="button" aria-label="Play showreel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>
-        <span class="reel__tag label">Showreel · 0:15</span>
+        <div class="reel__ui" aria-hidden="true">
+          <span class="reel__who"><img src="/assets/logo/sivam-mono-red.svg" alt="" width="14" height="20"><b>sivam_deco</b></span>
+          <span class="reel__icons"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 3.2 6.4L4 20l1.2-3.4A8 8 0 0 1 4 12z"/></svg><svg viewBox="0 0 24 24"><path d="M21 4 3 11l7 2.5L12.5 21z"/></svg></span>
+          <span class="reel__cap">Stages of the season ✦ Thanjavur</span>
+        </div>
+        <button class="reel__play" type="button" aria-label="Play reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>
       </div>
-      <p class="reel__caption"><span class="label">Plate 00</span> A season of stages, Thanjavur</p>
       <svg class="hero__seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="seal-c" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs><text><textPath href="#seal-c">SIVAM · EVENTS &amp; DECORS · THANJAVUR · </textPath></text><image href="/assets/logo/sivam-mono-red.svg" x="43" y="36" width="34" height="48"/></svg>
     </div>
   </div>
-  <a class="hero__scroll" href="#about" aria-label="Scroll to about"><span class="label">Scroll</span><i></i></a>
+  <a class="hero__scroll" href="#heritage" aria-label="Scroll down"><span class="label">Scroll</span><i></i></a>
+</section>
+
+<div class="frieze" aria-hidden="true"></div>
+
+<section class="heritage" id="heritage" data-draw>
+  <div class="heritage__sticky">
+    <div class="heritage__art" aria-hidden="true">{{temple}}</div>
+    <div class="wrap heritage__copy">
+      <p class="label">Rooted in Thanjavur</p>
+      <h2 class="h2">Built in the shadow of <em>the Big Temple.</em></h2>
+      <p>Thanjavur grew up around Rajaraja Chola's great vimana, and so did we. The gold of Tanjore paintings, the rhythm of carved pillars, the scent of jasmine at the temple gate: that is the vocabulary we design with.</p>
+      <figure class="kural">
+        <blockquote lang="ta">{{kuralTa}}</blockquote>
+        <figcaption><span>{{kuralEn}}</span><cite>{{kuralRef}}</cite></figcaption>
+      </figure>
+      <div class="heritage__cta">
+        <button class="btn magnetic" type="button" data-book><span>Book a meet</span></button>
+        <a class="link-arrow" href="/services/">See our services</a>
+      </div>
+    </div>
+  </div>
 </section>
 
 <div class="marquee" aria-hidden="true"><div class="marquee__track">{{marquee}}{{marquee}}</div></div>
@@ -66,7 +92,7 @@
     </div>
     <div class="hscroll__track" data-hscroll-track>
       {{gallery}}
-      <div class="hs-end"><p class="h3">Every mahal is a fresh canvas.</p><a class="link-arrow" href="/services/">See all services</a></div>
+      <div class="hs-end"><p class="h3">Every mahal is a fresh canvas.</p><button class="btn btn--light" type="button" data-book><span>Book a meet</span></button></div>
     </div>
   </div>
 </section>
@@ -75,23 +101,24 @@
   <div class="wrap">
     <div class="sec-head">
       <p class="label">03 · Services</p>
-      <h2 class="h2 reveal-lines">Pandhal to pandhi, <em>one team.</em></h2>
+      <h2 class="h2 reveal-lines">Gate to dining hall, <em>one team.</em></h2>
       <a class="link-arrow" href="/services/">All services</a>
     </div>
     <div class="svc-grid">{{servicesPreview}}</div>
   </div>
 </section>
 
-<section class="heritage" data-draw>
-  <div class="heritage__sticky">
-    <div class="heritage__art" aria-hidden="true">{{temple}}</div>
-    <div class="wrap heritage__copy">
-      <p class="label">04 · Rooted here</p>
-      <h2 class="h2">Built in the shadow of <em>the Big Temple.</em></h2>
-      <p>Thanjavur grew up around Rajaraja Chola's great vimana, and so did we. The gold of Tanjore paintings, the rhythm of carved pillars, the scent of jasmine at the temple gate: that is the vocabulary we design with.</p>
-      <p class="tamil" lang="ta">{{tamilTagline}}</p>
+<section class="insta" id="instagram">
+  <div class="frieze frieze--top" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label">04 · On Instagram</p>
+      <h2 class="h2 reveal-lines">Fresh from <em>@{{insta}}</em></h2>
+      <a class="btn btn--light btn--sm" href="https://www.instagram.com/{{insta}}/" target="_blank" rel="noopener"><span>Follow on Instagram</span></a>
     </div>
+    <div class="reels" data-reels>{{reels}}</div>
   </div>
+  <div class="frieze frieze--bottom" aria-hidden="true"></div>
 </section>
 
 <section class="process">
@@ -111,6 +138,7 @@
 </section>
 
 <section class="packages" id="packages">
+  <div class="frieze frieze--top" aria-hidden="true"></div>
   <div class="wrap">
     <div class="sec-head sec-head--center">
       <p class="label">06 · Packages</p>
@@ -154,3 +182,4 @@
     </div>
   </div>
 </section>
+

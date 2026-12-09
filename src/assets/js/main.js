@@ -46,6 +46,7 @@
   const hs = $('[data-hscroll]'), track = $('[data-hscroll-track]'), bar = $('[data-hscroll-bar]');
   const hsMedia = $$('[data-parallax-x] img');
   const draws = $$('[data-draw]');
+  const floatBook = $('[data-float-book]'), bookSec = $('.book-sec, .site-footer');
   let hsDist = 0;
   const sizeHs = () => {
     if (!hs) return;
@@ -67,6 +68,7 @@
       track.style.transform = `translate3d(${(-p * hsDist).toFixed(1)}px,0,0)`; bar?.style.setProperty('--p', p.toFixed(3));
       for (const img of hsMedia) { const b = img.getBoundingClientRect(); const c = (b.left + b.width / 2 - innerWidth / 2) / innerWidth; img.style.setProperty('--x', `${(-8 - c * 8).toFixed(2)}%`); }
     }
+    if (floatBook) { const show = y > h * .8 && !(bookSec && bookSec.getBoundingClientRect().top < h * .9); floatBook.classList.toggle('is-on', show); }
     for (const s of draws) {
       const r = s.getBoundingClientRect(), p = Math.min(1, Math.max(0, (-r.top + h * .35) / (r.height - h * .4)));
       s.style.setProperty('--draw', reduce ? 1 : p.toFixed(3));

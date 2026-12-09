@@ -3,10 +3,12 @@
   "shortName": "Sivam",
   "tamilName": "சிவம் ஈவென்ட் டெக்கர் & கேட்டரிங்",
   "tagline": "We make your dreams become memories",
-  "tamilTagline": "பந்தல் முதல் பந்தி வரை",
   "url": "https://www.sivamdecors.in",
   "since": 1998,
-  "phones": ["+91 98942 22958", "+91 98941 40985"],
+  "phones": [
+    "+91 98942 22958",
+    "+91 98941 40985"
+  ],
   "whatsapp": "919894222958",
   "email": "tnpsivam.ads@gmail.com",
   "instagram": "sivam_deco",
@@ -18,7 +20,31 @@
     "country": "IN"
   },
   "geo": null,
-  "areaServed": ["Thanjavur", "Kumbakonam", "Thiruvaiyaru", "Pattukkottai", "Orathanadu", "Papanasam", "Vallam", "Budalur", "Mannargudi", "Tiruchirappalli"],
+  "areaServed": [
+    "Thanjavur",
+    "Kumbakonam",
+    "Thiruvaiyaru",
+    "Pattukkottai",
+    "Orathanadu",
+    "Papanasam",
+    "Vallam",
+    "Budalur",
+    "Mannargudi",
+    "Tiruchirappalli"
+  ],
   "formEndpoint": "",
-  "github": { "owner": "warahgroup", "repo": "sivam-website-", "branch": "main" }
+  "github": {
+    "owner": "warahgroup",
+    "repo": "sivam-website-",
+    "branch": "main"
+  },
+  "quote": {
+    "en": "We make your dreams become memories.",
+    "by": "Sivam Events & Decors"
+  },
+  "kural": {
+    "ta": "இருந்தோம்பி இல்வாழ்வ தெல்லாம் விருந்தோம்பி\nவேளாண்மை செய்தற் பொருட்டு",
+    "en": "All household cares and course of daily life have this in view: guests to receive with courtesy, and kindly acts to do.",
+    "ref": "Thirukkural 81 · tr. G. U. Pope"
+  }
 }

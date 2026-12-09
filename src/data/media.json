@@ -1,0 +1,31 @@
+{
+  "heroVideo": "/assets/video/sivam-showreel-dummy.mp4",
+  "heroPoster": "/assets/video/showreel-poster.webp",
+  "about1": "img:golden-pillar-lotus-wedding-stage",
+  "about2": "img:teal-heritage-reception-stage",
+  "book": "img:gold-rose-wall-wedding-stage",
+  "servicesHero": "img:green-floral-wedding-stage",
+  "journalHero": "img:white-floral-arch-reception-stage",
+  "gallery": [
+    {
+      "image": "img:golden-pillar-lotus-wedding-stage",
+      "caption": "Golden pillar muhurtham mandap"
+    },
+    {
+      "image": "img:green-floral-wedding-stage",
+      "caption": "Garden-green floral stage"
+    },
+    {
+      "image": "img:gold-rose-wall-wedding-stage",
+      "caption": "Rose wall with gold jaali"
+    },
+    {
+      "image": "img:white-floral-arch-reception-stage",
+      "caption": "Ivory arches and wisteria canopy"
+    },
+    {
+      "image": "img:teal-heritage-reception-stage",
+      "caption": "Heritage teal with gold stencil"
+    }
+  ]
+}

@@ -9,6 +9,10 @@ const SRC = join(ROOT, 'src'), OUT = join(ROOT, 'dist');
 const read = p => readFileSync(join(SRC, p), 'utf8');
 const site = JSON.parse(read('data/site.json'));
 const svc = JSON.parse(read('data/services.json'));
+const media = JSON.parse(read('data/media.json'));
+const ig = JSON.parse(read('data/instagram.json'));
+// BASE_PATH lets the site live in a sub-folder (e.g. GitHub Pages project site: /sivam-website-)
+const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/$/, '');
 const BASE = (process.env.SITE_URL || site.url).replace(/\/$/, '');
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const today = new Date().toISOString().slice(0, 10);
@@ -66,12 +70,87 @@ function thoranam(width = 1600, swags = 8) {
   return `<svg class="thoranam" viewBox="0 -2 ${width} 84" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${out.join('')}</svg>`;
 }
 
+
+/* ---------- base path ---------- */
+const bp = u => (BASE_PATH && u.startsWith('/') && !u.startsWith('//') ? BASE_PATH + u : u);
+function withBase(html) {
+  if (!BASE_PATH) return html;
+  return html
+    .replace(/(\s(?:href|src|poster|action))="(\/(?!\/)[^"]*)"/g, (m, a, u) => `${a}="${bp(u)}"`)
+    .replace(/srcset="([^"]*)"/g, (m, v) => `srcset="${v.split(', ').map(bp).join(', ')}"`)
+    .replace(/url\((\/(?!\/)[^)]*)\)/g, (m, u) => `url(${bp(u)})`);
+}
+
+/* ---------- temple ornaments ---------- */
+function gopuramSil() { // filled gateway-tower silhouette for the far parallax layer
+  const pts = []; const W = 300, base = 900, top = 120, tiers = 9;
+  let L = [], R = [];
+  for (let i = 0; i <= tiers; i++) {
+    const y = base - 220 - (base - 220 - top) * i / tiers, w = W - (W - 150) * i / tiers;
+    L.push(`${150 - w / 2 - 8},${y}`, `${150 - w / 2},${y - 4}`); R.unshift(`${150 + w / 2},${y - 4}`, `${150 + w / 2 + 8},${y}`);
+  }
+  const d = `M0,${base} L0,${base - 220} ${L.join(' ')} 75,${top - 4} C70,${top - 60} 110,${top - 70} 150,${top - 70} C190,${top - 70} 230,${top - 60} 225,${top - 4} ${R.join(' ')} 300,${base - 220} L300,${base}Z`;
+  let fin = ''; for (let k = -2; k <= 2; k++) fin += `<path d="M${150 + k * 26 - 6},${top - 70} q6,-22 12,0z M${150 + k * 26},${top - 88}v-10"/>`;
+  return `<svg viewBox="0 -20 300 920" preserveAspectRatio="xMidYMax meet"><path d="${d}"/><g stroke="currentColor" stroke-width="3">${fin}</g></svg>`;
+}
+function archFrame() { // thiruvaasi: flame-edged temple arch that frames the reel
+  const W = 460, H = 880, cx = W / 2, r = W / 2 - 20, cy = r + 40; let flames = '';
+  for (let a = 180; a <= 360; a += 9) {
+    const t = a * Math.PI / 180, x = cx + Math.cos(t) * (r + 10), y = cy + Math.sin(t) * (r + 10);
+    flames += `<path d="M${(cx + Math.cos(t - .05) * r).toFixed(1)},${(cy + Math.sin(t - .05) * r).toFixed(1)} Q${x.toFixed(1)},${y.toFixed(1)} ${(cx + Math.cos(t) * (r + 22)).toFixed(1)},${(cy + Math.sin(t) * (r + 22)).toFixed(1)} Q${x.toFixed(1)},${y.toFixed(1)} ${(cx + Math.cos(t + .05) * r).toFixed(1)},${(cy + Math.sin(t + .05) * r).toFixed(1)}"/>`;
+  }
+  return `<svg viewBox="0 -40 ${W} ${H + 40}" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20,${H} V${cy} A${r},${r} 0 0 1 ${W - 20},${cy} V${H}"/><path d="M34,${H} V${cy} A${r - 14},${r - 14} 0 0 1 ${W - 34},${cy} V${H}" stroke-width=".8"/>${flames}<path d="M${cx - 12},${cy - r - 24} q12,-34 24,0z M${cx},${cy - r - 46} v-14"/><circle cx="${cx}" cy="${cy - r - 64}" r="3"/><path d="M8,${H} h44 M${W - 52},${H} h44 M14,${H - 10} h32 M${W - 46},${H - 10} h32"/></svg>`;
+}
+write('assets/svg/frieze.svg', `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="30" viewBox="0 0 72 30" fill="none" stroke="#e8bf5e" stroke-width="1.2"><path d="M0 2.5h72M0 27.5h72M0 6h72" opacity=".7"/><path d="M8 25V17c0-6 10-6 10 0v8M44 25V17c0-6 10-6 10 0v8"/><path d="M13 12.5v-2M49 12.5v-2"/><circle cx="31" cy="17" r="3.2"/><circle cx="67" cy="17" r="3.2"/><path d="M31 10.5v3M31 20.5v3M24.5 17h3M34.5 17h3M67 10.5v3M67 20.5v3" opacity=".8"/></svg>`);
+
+/* ---------- instagram ---------- */
+const fmtViews = n => { n = Number(n); return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(n); };
+async function instagramReels() {
+  const token = process.env.INSTAGRAM_TOKEN;
+  if (!token) return ig.reels;
+  try {
+    const api = 'https://graph.instagram.com';
+    const r = await fetch(`${api}/me/media?fields=id,media_type,media_product_type,thumbnail_url,permalink,caption&limit=30&access_token=${token}`).then(r => r.json());
+    if (!r.data) throw new Error(JSON.stringify(r.error || r));
+    const vids = r.data.filter(m => m.media_type === 'VIDEO').slice(0, 8);
+    mkdirSync(join(OUT, 'assets/ig'), { recursive: true });
+    const out = [];
+    for (const m of vids) {
+      let views = null;
+      for (const metric of ['views', 'plays']) {
+        const ins = await fetch(`${api}/${m.id}/insights?metric=${metric}&access_token=${token}`).then(r => r.json()).catch(() => ({}));
+        const v = ins.data?.[0]?.values?.[0]?.value ?? ins.data?.[0]?.total_value?.value;
+        if (v != null) { views = v; break; }
+      }
+      let thumb = '';
+      if (m.thumbnail_url) { const b = Buffer.from(await (await fetch(m.thumbnail_url)).arrayBuffer()); writeFileSync(join(OUT, `assets/ig/${m.id}.jpg`), b); thumb = `/assets/ig/${m.id}.jpg`; }
+      out.push({ url: m.permalink, thumb, views, caption: (m.caption || '').split('\n')[0].slice(0, 90) });
+    }
+    console.log(`Instagram: fetched ${out.length} reels`);
+    return out.length ? out : ig.reels;
+  } catch (e) { console.warn('Instagram fetch failed, using src/data/instagram.json:', e.message); return ig.reels; }
+}
+
 /* ---------- blog ---------- */
-const posts = readdirSync(join(SRC, 'blog')).filter(f => f.endsWith('.html')).map(f => {
-  const raw = read('blog/' + f); const m = raw.match(/^<!--meta([\s\S]*?)-->/);
-  const meta = JSON.parse(m[1]); meta.body = raw.slice(m[0].length).trim(); meta.slug ||= f.replace(/\.html$/, '');
-  meta.url = `/journal/${meta.slug}/`; return meta;
-}).sort((a, b) => b.date.localeCompare(a.date));
+// Posts: src/blog/<slug>.md = JSON meta, a line with ---, then simple markdown (## heading, - list, **bold**, [link](url))
+const inline = s => s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+function md(src) {
+  return src.replace(/\r/g, '').split(/\n{2,}/).map(b => b.trim()).filter(Boolean).map(b => {
+    if (b.startsWith('<')) return b;
+    if (b.startsWith('### ')) return `<h3>${inline(b.slice(4))}</h3>`;
+    if (b.startsWith('## ')) return `<h2>${inline(b.slice(3))}</h2>`;
+    if (/^[-*] /.test(b)) return `<ul>${b.split('\n').map(l => `<li>${inline(l.replace(/^[-*] /, ''))}</li>`).join('')}</ul>`;
+    if (/^\d+\. /.test(b)) return `<ol>${b.split('\n').map(l => `<li>${inline(l.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`;
+    if (b.startsWith('> ')) return `<blockquote><p>${inline(b.replace(/^> ?/gm, ''))}</p></blockquote>`;
+    return `<p>${inline(b).replace(/\n/g, '<br>')}</p>`;
+  }).join('\n');
+}
+const rawPosts = readdirSync(join(SRC, 'blog')).filter(f => f.endsWith('.md')).map(f => {
+  const raw = read('blog/' + f); const i = raw.indexOf('\n---\n');
+  const meta = JSON.parse(raw.slice(0, i)); meta.md = raw.slice(i + 5).trim(); meta.slug = f.replace(/\.md$/, '');
+  return meta;
+});
+const posts = rawPosts.filter(p => !p.draft).map(p => ({ ...p, body: md(p.md), url: `/journal/${p.slug}/` })).sort((a, b) => b.date.localeCompare(a.date));
 const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 const readMins = html => Math.max(2, Math.round(html.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 220));
 const postCard = (p, i) => `<a class="post-card reveal" href="${p.url}" style="--i:${i}">
@@ -110,7 +189,8 @@ const partial = n => read(`partials/${n}.html`);
 const ctx = {
   phone1: site.phones[0], phone2: site.phones[1], tel1: tel(site.phones[0]), tel2: tel(site.phones[1]), email: site.email, insta: site.instagram,
   street: site.address.street, city: site.address.city, pin: site.address.postalCode, whatsapp: site.whatsapp, year: new Date().getFullYear(),
-  since: site.since, years: new Date().getFullYear() - site.since, tamilTagline: site.tamilTagline, tamilName: site.tamilName,
+  since: site.since, years: new Date().getFullYear() - site.since, tamilName: site.tamilName, quoteEn: esc(site.quote.en), kuralTa: esc(site.kural.ta).replace(/\n/g, '<br>'), kuralEn: esc(site.kural.en), kuralRef: esc(site.kural.ref),
+  gopuramSil: gopuramSil(), archFrame: archFrame(),
   logoMono: svgInline('assets/logo/sivam-mono.svg').replace('<svg ', '<svg aria-hidden="true" class="logo-mono" '),
   templeImg: '<img src="/assets/svg/big-temple-gold.svg" alt="" width="1200" height="680" loading="lazy" decoding="async">',
   templeImgEager: '<img src="/assets/svg/big-temple-gold.svg" alt="" width="1200" height="680" decoding="async">',
@@ -123,24 +203,28 @@ const ctx = {
 const fill = (tpl, extra = {}) => tpl.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => (k in extra ? extra[k] : k in ctx ? ctx[k] : m));
 function page({ path, title, description, body, schema = [], ogImage = '/assets/img/og-cover.jpg', type = 'website', noindex = false, bodyClass = '' }) {
   const head = fill(partial('head'), { title: esc(title), description: esc(description), canonical: BASE + path, ogImage: BASE + ogImage, ogType: type, css: minCss, robots: noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' });
-  const html = `<!DOCTYPE html><html lang="en-IN">${head}${schema.join('')}</head><body class="${bodyClass}">${fill(partial('header'))}<main id="main">${body}</main>${fill(partial('footer'))}${fill(partial('book'))}<script src="/assets/js/main.js" defer></script></body></html>`;
-  write(path.endsWith('/') ? path + 'index.html' : path, html);
+  const html = `<!DOCTYPE html><html lang="en-IN" data-base="${BASE_PATH}">${head}${schema.join('')}</head><body class="${bodyClass}">${fill(partial('header'))}<main id="main">${body}</main>${fill(partial('footer'))}${fill(partial('book'))}<script src="/assets/js/main.js" defer></script></body></html>`;
+  write(path.endsWith('/') ? path + 'index.html' : path, withBase(html));
 }
 
 /* ---------- pages ---------- */
-const featured = svc.services.filter(s => s.image).slice(0, 5);
-const gallery = featured.map((s, i) => `<figure class="hs-item" style="--i:${i}"><div class="hs-media" data-parallax-x>${pic(s.image, `${s.title}, wedding decoration in Thanjavur`, { sizes: '(min-width: 900px) 60vw, 90vw' })}</div><figcaption><span class="label">Plate ${String(i + 1).padStart(2, '0')}</span>${esc(s.title)}</figcaption></figure>`).join('');
+const gallery = media.gallery.map((s, i) => `<figure class="hs-item" style="--i:${i}"><div class="hs-media" data-parallax-x>${pic(s.image, `${s.caption}, wedding decoration in Thanjavur`, { sizes: '(min-width: 900px) 60vw, 90vw' })}</div><figcaption><span class="label">Plate ${String(i + 1).padStart(2, '0')}</span>${esc(s.caption)}</figcaption></figure>`).join('');
+const reels = (await instagramReels()).slice(0, 8);
+const reelsHtml = reels.map((r, i) => `<a class="reel-card reveal" style="--i:${i % 4}" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Watch reel on Instagram: ${esc(r.caption || 'Sivam reel')}">
+  <div class="reel-card__media">${r.thumb ? pic(r.thumb, r.caption || 'Sivam decoration reel', { sizes: '(min-width: 900px) 22vw, 45vw', w: 540, h: 960 }) : ''}<span class="reel-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
+  <span class="reel-card__views">${r.views != null && r.views !== '' ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>${fmtViews(r.views)} views` : 'Watch reel'}</span></div>
+  ${r.caption ? `<p class="reel-card__cap">${esc(r.caption)}</p>` : ''}</a>`).join('');
 const faqs = JSON.parse(read('data/faq.json'));
 const faqHtml = faqs.map(f => `<details class="faq reveal"><summary><span>${esc(f.q)}</span><i aria-hidden="true"></i></summary><div><p>${f.a}</p></div></details>`).join('');
 const faqLd = ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) });
 
 const pageCtx = {
-  heroPoster: '/assets/video/showreel-poster.webp',
-  picAbout1: pic('img:golden-pillar-lotus-wedding-stage', 'Golden pillar wedding mandap with lotus backdrop by Sivam, Thanjavur', { sizes: '(min-width: 900px) 34vw, 80vw' }),
-  picAbout2: pic('img:teal-heritage-reception-stage', 'Teal heritage reception stage with gold stencil work', { sizes: '(min-width: 900px) 22vw, 50vw' }),
-  picServicesHero: pic('img:green-floral-wedding-stage', 'Green floral wedding stage decoration in a Thanjavur mahal', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
-  picJournalHero: pic('img:white-floral-arch-reception-stage', 'Ivory floral arch reception stage', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
-  picBook: pic('img:gold-rose-wall-wedding-stage', 'Rose wall reception stage with gold jaali panels', { sizes: '(min-width: 900px) 40vw, 100vw' }),
+  heroPoster: media.heroPoster, heroVideo: media.heroVideo, reels: reelsHtml,
+  picAbout1: pic(media.about1, 'Golden pillar wedding mandap with lotus backdrop by Sivam, Thanjavur', { sizes: '(min-width: 900px) 34vw, 80vw' }),
+  picAbout2: pic(media.about2, 'Teal heritage reception stage with gold stencil work', { sizes: '(min-width: 900px) 22vw, 50vw' }),
+  picServicesHero: pic(media.servicesHero, 'Green floral wedding stage decoration in a Thanjavur mahal', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
+  picJournalHero: pic(media.journalHero, 'Ivory floral arch reception stage', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
+  picBook: pic(media.book, 'Rose wall reception stage with gold jaali panels', { sizes: '(min-width: 900px) 40vw, 100vw' }),
   gallery, faqHtml,
   servicesPreview: svc.services.slice(0, 6).map(serviceCard).join(''),
   servicesAll: svc.services.map(serviceCard).join(''), serviceFilters,
@@ -166,16 +250,19 @@ for (const p of posts) {
   const body = fill(read('pages/post.html'), { ...pageCtx, title: esc(p.title), tag: esc(p.tag), date: fmtDate(p.date), iso: p.date, mins: readMins(p.body), lede: esc(p.description),
     cover: pic(p.cover, p.coverAlt || p.title, { eager: true, sizes: '(min-width: 1000px) 980px, 100vw', cls: 'post-cover__img' }), content: p.body, related });
   const art = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated || p.date,
-    inLanguage: 'en-IN', mainEntityOfPage: BASE + p.url, image: BASE + `/assets/img/${p.cover.slice(4)}-1200.jpg`, keywords: p.keywords,
+    inLanguage: 'en-IN', mainEntityOfPage: BASE + p.url, image: BASE + (p.cover.startsWith('img:') ? `/assets/img/${p.cover.slice(4)}-1200.jpg` : p.cover), keywords: p.keywords,
     author: { '@type': 'Organization', name: site.name, url: BASE + '/' }, publisher: { '@id': BASE + '/#business' } };
   page({ path: p.url, title: `${p.title} | Sivam Events & Decors`, description: p.description, body, type: 'article',
-    ogImage: `/assets/img/${p.cover.slice(4)}-1200.jpg`, schema: [ld(art), crumbs([['Home', '/'], ['Journal', '/journal/'], [p.title, p.url]])], bodyClass: 'is-post' });
+    ogImage: p.cover.startsWith('img:') ? `/assets/img/${p.cover.slice(4)}-1200.jpg` : p.cover, schema: [ld(art), crumbs([['Home', '/'], ['Journal', '/journal/'], [p.title, p.url]])], bodyClass: 'is-post' });
 }
 
 page({ path: '/404.html', title: 'Page not found | Sivam Events & Decors', description: 'This page could not be found.', body: fill(read('pages/404.html'), pageCtx), noindex: true, bodyClass: 'is-post' });
 
 /* ---------- admin (not indexed, standalone) ---------- */
-write('admin/index.html', fill(read('admin/index.html'), { css: minCss, ...site.github }));
+write('admin/index.html', withBase(fill(read('admin/index.html'), { css: minCss, ...site.github, base: BASE_PATH })));
+write('data/media.json', JSON.stringify(media, null, 2));
+write('data/instagram.json', JSON.stringify(ig, null, 2));
+write('data/posts.json', JSON.stringify(rawPosts.map(({ md, ...m }) => ({ ...m, md }))));
 copyFileSync(join(SRC, 'admin/admin.js'), join(OUT, 'admin/admin.js'));
 write('data/services.json', JSON.stringify(svc, null, 2));
 

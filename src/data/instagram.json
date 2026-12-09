@@ -1,0 +1,30 @@
+{
+  "profile": "sivam_deco",
+  "note": "Reels shown on the home page. If INSTAGRAM_TOKEN is set on the host, the build fetches the latest reels and live view counts instead of this list.",
+  "reels": [
+    {
+      "url": "https://www.instagram.com/sivam_deco/reels/",
+      "thumb": "img:golden-pillar-lotus-wedding-stage",
+      "views": null,
+      "caption": "Golden pillar mandap, start to finish"
+    },
+    {
+      "url": "https://www.instagram.com/sivam_deco/reels/",
+      "thumb": "img:teal-heritage-reception-stage",
+      "views": null,
+      "caption": "Teal and gold reception stage"
+    },
+    {
+      "url": "https://www.instagram.com/sivam_deco/reels/",
+      "thumb": "img:green-floral-wedding-stage",
+      "views": null,
+      "caption": "Garden-green floral stage"
+    },
+    {
+      "url": "https://www.instagram.com/sivam_deco/reels/",
+      "thumb": "img:white-floral-arch-reception-stage",
+      "views": null,
+      "caption": "Ivory arches reception"
+    }
+  ]
+}
