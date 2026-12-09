@@ -1,0 +1,12 @@
+{
+  "name": "sivam-website",
+  "private": true,
+  "type": "module",
+  "description": "Sivam Events & Decors, Thanjavur. Static site, zero runtime dependencies.",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && node tools/serve.mjs",
+    "temple": "node tools/temple.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

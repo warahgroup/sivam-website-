@@ -1,0 +1,187 @@
+// Sivam Events & Decors — zero-dependency static site build.
+// Usage: node build.mjs   → writes ./dist
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync, existsSync } from 'node:fs';
+import { join, dirname, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const SRC = join(ROOT, 'src'), OUT = join(ROOT, 'dist');
+const read = p => readFileSync(join(SRC, p), 'utf8');
+const site = JSON.parse(read('data/site.json'));
+const svc = JSON.parse(read('data/services.json'));
+const BASE = (process.env.SITE_URL || site.url).replace(/\/$/, '');
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const today = new Date().toISOString().slice(0, 10);
+
+rmSync(OUT, { recursive: true, force: true });
+const write = (p, s) => { const f = join(OUT, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, s); };
+const copyDir = (from, to) => {
+  for (const n of readdirSync(from)) {
+    const a = join(from, n), b = join(to, n);
+    if (statSync(a).isDirectory()) { mkdirSync(b, { recursive: true }); copyDir(a, b); } else copyFileSync(a, b);
+  }
+};
+mkdirSync(join(OUT, 'assets'), { recursive: true });
+for (const d of ['img', 'fonts', 'logo', 'svg', 'video', 'uploads', 'icons']) if (existsSync(join(SRC, 'assets', d))) { mkdirSync(join(OUT, 'assets', d), { recursive: true }); copyDir(join(SRC, 'assets', d), join(OUT, 'assets', d)); }
+copyDir(join(SRC, 'static'), OUT);
+
+/* ---------- colour variants of decorative svgs (served as cacheable files) ---------- */
+const templeSrc = read('assets/svg/big-temple.svg');
+const templeStyled = col => templeSrc.replace('stroke="currentColor"', `stroke="${col}" stroke-width="1.1"`).replace('</svg>', '<style>.t{stroke-width:.7}</style></svg>').replace(/ pathLength="1"/g, '');
+write('assets/svg/big-temple-gold.svg', templeStyled('#b8862e'));
+write('assets/logo/sivam-word-gold.svg', read('assets/logo/sivam-word.svg').replace('fill="currentColor"', 'fill="#d9b56a"'));
+write('assets/logo/sivam-mono-gold.svg', read('assets/logo/sivam-mono.svg').replace('fill="currentColor"', 'fill="#d9b56a"'));
+
+/* ---------- helpers ---------- */
+const imgDir = join(SRC, 'assets/img');
+const imgFiles = new Set(readdirSync(imgDir));
+// <picture> for an optimised photo set, or a plain <img> for an uploaded file
+function pic(ref, alt, { sizes = '100vw', cls = '', eager = false, w = 1200, h = 800 } = {}) {
+  const lazy = eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
+  if (!ref) return '';
+  if (!ref.startsWith('img:')) return `<img class="${cls}" src="${esc(ref)}" alt="${esc(alt)}" width="${w}" height="${h}" ${lazy}>`;
+  const n = ref.slice(4), widths = [640, 1200, 1800].filter(x => imgFiles.has(`${n}-${x}.avif`));
+  const set = ext => widths.map(x => `/assets/img/${n}-${x}.${ext} ${x}w`).join(', ');
+  return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img class="${cls}" src="/assets/img/${n}-1200.jpg" alt="${esc(alt)}" width="${w}" height="${h}" ${lazy}></picture>`;
+}
+const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const tel = p => 'tel:' + p.replace(/[^+\d]/g, '');
+const svgInline = p => read(p).replace(/<\?xml[^>]*>/, '');
+
+/* ---------- thoranam (marigold & mango-leaf garland), generated ---------- */
+function thoranam(width = 1600, swags = 8) {
+  const sw = width / swags, out = [];
+  const beads = (x0, x1, sag) => {
+    for (let t = 0; t <= 1.0001; t += 1 / 22) {
+      const x = x0 + (x1 - x0) * t, y = 6 + sag * 4 * t * (1 - t);
+      out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(5.2 + ((t * 97) % 1.4)).toFixed(1)}" fill="${Math.round(t * 22) % 3 ? 'var(--marigold)' : 'var(--marigold-2)'}"/>`);
+    }
+  };
+  for (let i = 0; i < swags; i++) {
+    const x0 = i * sw, x1 = x0 + sw; beads(x0, x1, 46);
+    // mango leaf pendant at each swag joint
+    const lx = x0;
+    out.push(`<g class="leaf" style="--d:${(i % 4) * 0.4}s" transform="translate(${lx.toFixed(1)} 8)"><path d="M0 0v10" stroke="var(--leaf)" stroke-width="1.5"/><path d="M0 10c-9 10-9 30 0 44 9-14 9-34 0-44z" fill="var(--leaf)"/><path d="M0 14v36" stroke="#0003" stroke-width="1"/><circle cy="58" r="4.5" fill="var(--marigold-2)"/><circle cy="67" r="3.6" fill="var(--jasmine)"/></g>`);
+  }
+  return `<svg class="thoranam" viewBox="0 -2 ${width} 84" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${out.join('')}</svg>`;
+}
+
+/* ---------- blog ---------- */
+const posts = readdirSync(join(SRC, 'blog')).filter(f => f.endsWith('.html')).map(f => {
+  const raw = read('blog/' + f); const m = raw.match(/^<!--meta([\s\S]*?)-->/);
+  const meta = JSON.parse(m[1]); meta.body = raw.slice(m[0].length).trim(); meta.slug ||= f.replace(/\.html$/, '');
+  meta.url = `/journal/${meta.slug}/`; return meta;
+}).sort((a, b) => b.date.localeCompare(a.date));
+const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const readMins = html => Math.max(2, Math.round(html.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 220));
+const postCard = (p, i) => `<a class="post-card reveal" href="${p.url}" style="--i:${i}">
+  <div class="post-card__media">${pic(p.cover, p.coverAlt || p.title, { sizes: '(min-width: 900px) 33vw, 100vw' })}</div>
+  <p class="label">${esc(p.tag)} · ${readMins(p.body)} min read</p>
+  <h3>${esc(p.title)}</h3><p class="post-card__ex">${esc(p.description)}</p><span class="link-arrow">Read the note</span></a>`;
+
+/* ---------- services ---------- */
+const motif = `<svg class="card-motif" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="60" cy="60" r="10"/><path d="M60 20c12 14 12 26 0 40-12-14-12-26 0-40zM60 100c12-14 12-26 0-40-12 14-12 26 0 40zM20 60c14-12 26-12 40 0-14 12-26 12-40 0zM100 60c-14-12-26-12-40 0 14 12 26 12 40 0z"/><circle cx="60" cy="60" r="44" stroke-dasharray="1 6"/></g><g fill="currentColor"><circle cx="30" cy="30" r="2"/><circle cx="90" cy="30" r="2"/><circle cx="30" cy="90" r="2"/><circle cx="90" cy="90" r="2"/></g></svg>`;
+const serviceCard = (s, i) => `<article class="svc-card reveal" data-cat="${esc(slug(s.category))}" style="--i:${i % 6}">
+  <div class="svc-card__media${s.image ? '' : ' is-motif'}">${s.image ? pic(s.image, `${s.title} by Sivam Events & Decors, Thanjavur`, { sizes: '(min-width: 1100px) 30vw, (min-width: 700px) 45vw, 100vw' }) : motif}</div>
+  <div class="svc-card__body"><p class="label">${esc(s.category)}</p><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
+  <button class="link-arrow" type="button" data-book="${esc(s.title)}">Ask about this</button></div></article>`;
+const usedCats = svc.categories.filter(c => svc.services.some(s => s.category === c));
+const serviceFilters = `<div class="chips" role="tablist" aria-label="Filter services"><button class="chip is-on" data-filter="all" role="tab" aria-selected="true">All</button>${usedCats.map(c => `<button class="chip" role="tab" aria-selected="false" data-filter="${slug(c)}">${esc(c)}</button>`).join('')}</div>`;
+
+/* ---------- schema.org ---------- */
+const business = {
+  '@context': 'https://schema.org', '@type': ['LocalBusiness', 'EventPlanner'], '@id': BASE + '/#business',
+  name: site.name, alternateName: ['Sivam Decoration Thanjavur', 'Sivam Deco', site.tamilName], description: 'Wedding stage decoration, reception decor, event planning and catering in Thanjavur since 1998.',
+  url: BASE + '/', telephone: site.phones[0].replace(/\s/g, ''), email: site.email, foundingDate: String(site.since),
+  image: BASE + '/assets/img/golden-pillar-lotus-wedding-stage-1200.jpg', logo: BASE + '/assets/icons/icon-512.png', priceRange: '₹₹',
+  address: { '@type': 'PostalAddress', streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.region, postalCode: site.address.postalCode, addressCountry: site.address.country },
+  ...(site.geo ? { geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng } } : {}),
+  areaServed: site.areaServed.map(n => ({ '@type': 'City', name: n })),
+  sameAs: [`https://www.instagram.com/${site.instagram}/`],
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Decoration & event services', itemListElement: svc.services.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.text, areaServed: 'Thanjavur' } })) },
+};
+const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+const crumbs = items => ld({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: BASE + path })) });
+
+/* ---------- layout ---------- */
+const css = read('assets/css/site.css');
+const minCss = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};:,>])\s*/g, '$1').replace(/;}/g, '}').trim();
+const partial = n => read(`partials/${n}.html`);
+const ctx = {
+  phone1: site.phones[0], phone2: site.phones[1], tel1: tel(site.phones[0]), tel2: tel(site.phones[1]), email: site.email, insta: site.instagram,
+  street: site.address.street, city: site.address.city, pin: site.address.postalCode, whatsapp: site.whatsapp, year: new Date().getFullYear(),
+  since: site.since, years: new Date().getFullYear() - site.since, tamilTagline: site.tamilTagline, tamilName: site.tamilName,
+  logoMono: svgInline('assets/logo/sivam-mono.svg').replace('<svg ', '<svg aria-hidden="true" class="logo-mono" '),
+  templeImg: '<img src="/assets/svg/big-temple-gold.svg" alt="" width="1200" height="680" loading="lazy" decoding="async">',
+  templeImgEager: '<img src="/assets/svg/big-temple-gold.svg" alt="" width="1200" height="680" decoding="async">',
+  logoImgRed: '<img class="logo-mono" src="/assets/logo/sivam-mono-red.svg" alt="" width="35" height="50">',
+  logoImgGold: '<img class="logo-mono" src="/assets/logo/sivam-mono-gold.svg" alt="" width="56" height="80" loading="lazy">',
+  logoWord: svgInline('assets/logo/sivam-word.svg').replace('<svg ', '<svg aria-hidden="true" class="logo-word" '),
+  temple: svgInline('assets/svg/big-temple.svg'), thoranam: thoranam(),
+  areas: site.areaServed.join(' · '), formEndpoint: site.formEndpoint,
+};
+const fill = (tpl, extra = {}) => tpl.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => (k in extra ? extra[k] : k in ctx ? ctx[k] : m));
+function page({ path, title, description, body, schema = [], ogImage = '/assets/img/og-cover.jpg', type = 'website', noindex = false, bodyClass = '' }) {
+  const head = fill(partial('head'), { title: esc(title), description: esc(description), canonical: BASE + path, ogImage: BASE + ogImage, ogType: type, css: minCss, robots: noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' });
+  const html = `<!DOCTYPE html><html lang="en-IN">${head}${schema.join('')}</head><body class="${bodyClass}">${fill(partial('header'))}<main id="main">${body}</main>${fill(partial('footer'))}${fill(partial('book'))}<script src="/assets/js/main.js" defer></script></body></html>`;
+  write(path.endsWith('/') ? path + 'index.html' : path, html);
+}
+
+/* ---------- pages ---------- */
+const featured = svc.services.filter(s => s.image).slice(0, 5);
+const gallery = featured.map((s, i) => `<figure class="hs-item" style="--i:${i}"><div class="hs-media" data-parallax-x>${pic(s.image, `${s.title}, wedding decoration in Thanjavur`, { sizes: '(min-width: 900px) 60vw, 90vw' })}</div><figcaption><span class="label">Plate ${String(i + 1).padStart(2, '0')}</span>${esc(s.title)}</figcaption></figure>`).join('');
+const faqs = JSON.parse(read('data/faq.json'));
+const faqHtml = faqs.map(f => `<details class="faq reveal"><summary><span>${esc(f.q)}</span><i aria-hidden="true"></i></summary><div><p>${f.a}</p></div></details>`).join('');
+const faqLd = ld({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) });
+
+const pageCtx = {
+  heroPoster: '/assets/video/showreel-poster.webp',
+  picAbout1: pic('img:golden-pillar-lotus-wedding-stage', 'Golden pillar wedding mandap with lotus backdrop by Sivam, Thanjavur', { sizes: '(min-width: 900px) 34vw, 80vw' }),
+  picAbout2: pic('img:teal-heritage-reception-stage', 'Teal heritage reception stage with gold stencil work', { sizes: '(min-width: 900px) 22vw, 50vw' }),
+  picServicesHero: pic('img:green-floral-wedding-stage', 'Green floral wedding stage decoration in a Thanjavur mahal', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
+  picJournalHero: pic('img:white-floral-arch-reception-stage', 'Ivory floral arch reception stage', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
+  picBook: pic('img:gold-rose-wall-wedding-stage', 'Rose wall reception stage with gold jaali panels', { sizes: '(min-width: 900px) 40vw, 100vw' }),
+  gallery, faqHtml,
+  servicesPreview: svc.services.slice(0, 6).map(serviceCard).join(''),
+  servicesAll: svc.services.map(serviceCard).join(''), serviceFilters,
+  journalPreview: posts.slice(0, 3).map(postCard).join(''),
+  journalAll: posts.map(postCard).join(''),
+  marquee: svc.categories.concat(['Theme Decor', 'Pandhal', 'Valaikaapu', 'Reception']).map(c => `<span>${esc(c)}</span><i aria-hidden="true">✦</i>`).join(''),
+};
+
+page({ path: '/', title: 'Sivam Events & Decors | Best Wedding Stage Decoration in Thanjavur since 1998',
+  description: 'Wedding stage decoration, reception decor, mandap, flower decoration and catering in Thanjavur. Sivam Events & Decors has dressed Thanjavur mahals since 1998. Call 98942 22958.',
+  body: fill(read('pages/home.html'), pageCtx), schema: [ld(business), faqLd, ld({ '@context': 'https://schema.org', '@type': 'WebSite', url: BASE + '/', name: site.name, inLanguage: 'en-IN' })], bodyClass: 'is-home' });
+
+page({ path: '/services/', title: 'Wedding & Event Decoration Services in Thanjavur | Sivam Events & Decors',
+  description: 'Wedding stages, reception backdrops, welcome entrances, car decoration, garlands, catering and full event planning in Thanjavur and nearby towns.',
+  body: fill(read('pages/services.html'), pageCtx), schema: [ld(business), crumbs([['Home', '/'], ['Services', '/services/']])] });
+
+page({ path: '/journal/', title: 'Journal: Thanjavur Wedding Decoration Ideas & Guides | Sivam',
+  description: 'Ideas, checklists and local guides for weddings and functions in Thanjavur: stage decoration, mahal planning, traditions and more.',
+  body: fill(read('pages/journal.html'), pageCtx), schema: [crumbs([['Home', '/'], ['Journal', '/journal/']])] });
+
+for (const p of posts) {
+  const related = posts.filter(x => x !== p).slice(0, 2).map(postCard).join('');
+  const body = fill(read('pages/post.html'), { ...pageCtx, title: esc(p.title), tag: esc(p.tag), date: fmtDate(p.date), iso: p.date, mins: readMins(p.body), lede: esc(p.description),
+    cover: pic(p.cover, p.coverAlt || p.title, { eager: true, sizes: '(min-width: 1000px) 980px, 100vw', cls: 'post-cover__img' }), content: p.body, related });
+  const art = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.description, datePublished: p.date, dateModified: p.updated || p.date,
+    inLanguage: 'en-IN', mainEntityOfPage: BASE + p.url, image: BASE + `/assets/img/${p.cover.slice(4)}-1200.jpg`, keywords: p.keywords,
+    author: { '@type': 'Organization', name: site.name, url: BASE + '/' }, publisher: { '@id': BASE + '/#business' } };
+  page({ path: p.url, title: `${p.title} | Sivam Events & Decors`, description: p.description, body, type: 'article',
+    ogImage: `/assets/img/${p.cover.slice(4)}-1200.jpg`, schema: [ld(art), crumbs([['Home', '/'], ['Journal', '/journal/'], [p.title, p.url]])], bodyClass: 'is-post' });
+}
+
+page({ path: '/404.html', title: 'Page not found | Sivam Events & Decors', description: 'This page could not be found.', body: fill(read('pages/404.html'), pageCtx), noindex: true, bodyClass: 'is-post' });
+
+/* ---------- admin (not indexed, standalone) ---------- */
+write('admin/index.html', fill(read('admin/index.html'), { css: minCss, ...site.github }));
+copyFileSync(join(SRC, 'admin/admin.js'), join(OUT, 'admin/admin.js'));
+write('data/services.json', JSON.stringify(svc, null, 2));
+
+/* ---------- js, sitemap, robots ---------- */
+write('assets/js/main.js', read('assets/js/main.js').replace('__FORM_ENDPOINT__', site.formEndpoint));
+const urls = [['/', '1.0', 'weekly'], ['/services/', '0.9', 'weekly'], ['/journal/', '0.7', 'weekly'], ...posts.map(p => [p.url, '0.6', 'monthly', p.updated || p.date])];
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(([u, pr, cf, lm]) => `<url><loc>${BASE}${u}</loc><lastmod>${lm || today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('')}</urlset>\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${BASE}/sitemap.xml\n`);
+console.log(`Built ${posts.length} posts, ${svc.services.length} services → dist/ (base ${BASE})`);

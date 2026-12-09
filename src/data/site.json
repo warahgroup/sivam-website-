@@ -1,0 +1,24 @@
+{
+  "name": "Sivam Events & Decors",
+  "shortName": "Sivam",
+  "tamilName": "சிவம் ஈவென்ட் டெக்கர் & கேட்டரிங்",
+  "tagline": "We make your dreams become memories",
+  "tamilTagline": "பந்தல் முதல் பந்தி வரை",
+  "url": "https://www.sivamdecors.in",
+  "since": 1998,
+  "phones": ["+91 98942 22958", "+91 98941 40985"],
+  "whatsapp": "919894222958",
+  "email": "tnpsivam.ads@gmail.com",
+  "instagram": "sivam_deco",
+  "address": {
+    "street": "No. 2, Kaveri Nagar East, Madhakottai Road",
+    "city": "Thanjavur",
+    "region": "Tamil Nadu",
+    "postalCode": "613005",
+    "country": "IN"
+  },
+  "geo": null,
+  "areaServed": ["Thanjavur", "Kumbakonam", "Thiruvaiyaru", "Pattukkottai", "Orathanadu", "Papanasam", "Vallam", "Budalur", "Mannargudi", "Tiruchirappalli"],
+  "formEndpoint": "",
+  "github": { "owner": "warahgroup", "repo": "sivam-website-", "branch": "main" }
+}

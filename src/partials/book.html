@@ -1,0 +1,27 @@
+<div class="modal" id="book" role="dialog" aria-modal="true" aria-labelledby="book-title" hidden>
+  <div class="modal__scrim" data-close></div>
+  <div class="modal__card">
+    <button class="modal__x" type="button" data-close aria-label="Close">×</button>
+    <div class="modal__arch" aria-hidden="true">{{logoImgRed}}</div>
+    <div class="book-form-wrap">
+      <p class="label">Book a meet</p>
+      <h2 id="book-title">Tell us where, <em>we'll take it from there.</em></h2>
+      <form class="book-form" data-book-form novalidate>
+        <input type="hidden" name="interest" value="">
+        <label><span>Your name</span><input name="name" autocomplete="name" required minlength="2" maxlength="60"></label>
+        <label><span>Mahal / venue name</span><input name="mahal" required minlength="2" maxlength="80" placeholder="e.g. a mahal on Medical College Road"></label>
+        <label><span>Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="10-digit mobile"></label>
+        <p class="form-err" role="alert"></p>
+        <button class="btn btn--block" type="submit"><span>Request a call back</span></button>
+        <p class="tiny">We only use your number to call you about your event.</p>
+      </form>
+    </div>
+    <div class="book-done" hidden>
+      <div class="done-mark" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div>
+      <h2>Thank you, <em data-done-name>friend</em>.</h2>
+      <p>We have your details. Our team will get back to you shortly, usually the same day.</p>
+      <p class="tiny">In a hurry? Call <a href="{{tel1}}">{{phone1}}</a> or <a href="https://wa.me/{{whatsapp}}" target="_blank" rel="noopener">WhatsApp us</a>.</p>
+      <button class="btn btn--ghost" type="button" data-close>Close</button>
+    </div>
+  </div>
+</div>

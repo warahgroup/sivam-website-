@@ -1,0 +1,18 @@
+{
+  "categories": ["Wedding Stage", "Reception Stage", "Welcome Entrance", "Car Decoration", "Selfie Stand", "Wedding Garland", "Catering", "Photo & Video", "Private Events", "Event Planning"],
+  "services": [
+    { "id": "golden-pillar-mandap", "category": "Wedding Stage", "title": "Golden pillar muhurtham mandap", "text": "Carved gold pillars, a jasmine-and-rose thoranam and a lotus centrepiece for the muhurtham. Our most requested traditional stage.", "image": "img:golden-pillar-lotus-wedding-stage" },
+    { "id": "green-floral-stage", "category": "Wedding Stage", "title": "Garden-green floral stage", "text": "Layered greenery, hanging wisteria and a floral arch over the couple's sofa. Fresh, bright and beautiful in daylight photographs.", "image": "img:green-floral-wedding-stage" },
+    { "id": "rose-wall-stage", "category": "Reception Stage", "title": "Rose wall with gold jaali", "text": "A wall of pink roses framed by gold jaali panels and brass urns. Warm, regal and made for the reception line.", "image": "img:gold-rose-wall-wedding-stage" },
+    { "id": "white-arch-reception", "category": "Reception Stage", "title": "Ivory arches and wisteria canopy", "text": "Soft ivory arches, a cascading floral diagonal and crystal chandeliers under a wisteria ceiling for the evening reception.", "image": "img:white-floral-arch-reception-stage" },
+    { "id": "teal-heritage-stage", "category": "Reception Stage", "title": "Heritage teal with gold stencil", "text": "Deep teal walls, gold Thanjavur-style stencil work and lit columns. A modern stage that still feels rooted.", "image": "img:teal-heritage-reception-stage" },
+    { "id": "welcome-entrance", "category": "Welcome Entrance", "title": "Welcome entrance and pandhal", "text": "Drapes, flower strings, banana trees and name boards that set the tone the moment guests arrive at the mahal.", "image": "" },
+    { "id": "car-decoration", "category": "Car Decoration", "title": "Bridal car decoration", "text": "Fresh flower bouquets, net drapes and ribbon work for the couple's car, designed to stay secure on the road.", "image": "" },
+    { "id": "selfie-stand", "category": "Selfie Stand", "title": "Selfie stands and photo corners", "text": "Floral frames, name boards and themed backdrops where every guest wants a picture.", "image": "" },
+    { "id": "wedding-garland", "category": "Wedding Garland", "title": "Wedding garlands", "text": "Rose, jasmine and lily garlands for the bride and groom, plus garlands for elders, made fresh on the morning of the function.", "image": "" },
+    { "id": "catering", "category": "Catering", "title": "Banana-leaf catering", "text": "Traditional Thanjavur virundhu served on banana leaf, coordinated with the decoration team so the hall and the pandhi feel like one event.", "image": "" },
+    { "id": "photo-video", "category": "Photo & Video", "title": "Photography and videography", "text": "Candid and traditional coverage, pre-wedding shoots and reels, planned around your stage lighting.", "image": "" },
+    { "id": "private-events", "category": "Private Events", "title": "Birthdays, valaikaapu and functions", "text": "Manjal neerattu vizha, valaikaapu, naming ceremonies, birthdays and anniversaries, styled at home or in a hall.", "image": "" },
+    { "id": "event-planning", "category": "Event Planning", "title": "Full event planning", "text": "Consultation, venue selection, theme decor, entertainment, catering coordination, logistics and custom invitations under one team.", "image": "" }
+  ]
+}

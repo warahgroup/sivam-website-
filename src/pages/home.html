@@ -1,0 +1,156 @@
+<section class="hero" data-hero>
+  <div class="hero__thoranam" data-speed="-0.25">{{thoranam}}</div>
+  <div class="hero__temple" aria-hidden="true" data-speed="0.35">{{templeImgEager}}</div>
+  <div class="hero__sun" aria-hidden="true" data-speed="0.5"></div>
+  <div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="wrap hero__grid">
+    <div class="hero__copy" data-speed="0.12">
+      <p class="label hero__eyebrow"><span>Thanjavur</span><span class="dot"></span><span>Since {{since}}</span></p>
+      <h1 class="display split">
+        <span class="ln"><span>Wedding</span></span>
+        <span class="ln"><span>decoration</span></span>
+        <span class="ln"><span><em>in Thanjavur,</em></span></span>
+        <span class="ln"><span>done with heart.</span></span>
+      </h1>
+      <p class="hero__tamil fade-up" lang="ta">{{tamilTagline}}</p>
+      <p class="hero__lede">From the pandhal at the gate to the pandhi in the dining hall, Sivam Events &amp; Decors has dressed Thanjavur's mahals for {{years}} years. Stages, flowers, catering and every detail in between.</p>
+      <div class="hero__cta fade-up">
+        <button class="btn magnetic" type="button" data-book><span>Book a meet</span></button>
+        <a class="btn btn--ghost magnetic" href="{{tel1}}"><span>Call {{phone1}}</span></a>
+      </div>
+    </div>
+    <div class="hero__reel" data-speed="-0.1">
+      <div class="reel" data-reel>
+        <video class="reel__video" playsinline preload="none" poster="{{heroPoster}}" width="540" height="960" aria-label="Sivam stage decoration showreel">
+          <source src="/assets/video/sivam-showreel-dummy.mp4" type="video/mp4">
+        </video>
+        <button class="reel__play" type="button" aria-label="Play showreel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></button>
+        <span class="reel__tag label">Showreel · 0:15</span>
+      </div>
+      <p class="reel__caption"><span class="label">Plate 00</span> A season of stages, Thanjavur</p>
+      <svg class="hero__seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="seal-c" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs><text><textPath href="#seal-c">SIVAM · EVENTS &amp; DECORS · THANJAVUR · </textPath></text><image href="/assets/logo/sivam-mono-red.svg" x="43" y="36" width="34" height="48"/></svg>
+    </div>
+  </div>
+  <a class="hero__scroll" href="#about" aria-label="Scroll to about"><span class="label">Scroll</span><i></i></a>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee__track">{{marquee}}{{marquee}}</div></div>
+
+<section class="about" id="about">
+  <div class="wrap about__grid">
+    <div class="about__num" data-parallax="0.15" aria-hidden="true"><span class="count" data-count="{{since}}">{{since}}</span></div>
+    <div class="about__copy">
+      <p class="label">01 · Our story</p>
+      <h2 class="h2 reveal-lines">A trusted name in Thanjavur <em>for exquisite decoration.</em></h2>
+      <p class="reveal">Since {{since}}, Sivam Events &amp; Decors has been building wedding stages for families across Thanjavur. With over {{years}} years behind us, we've grown into full-service event planning: weddings, receptions, corporate events, private parties, destination celebrations and themed décor.</p>
+      <p class="reveal">We handle the details that usually keep families up at night, from catering coordination to logistics, so your event runs smoothly and feels unforgettable. Ask about our combo packages, which cover every part of the function in one plan.</p>
+      <dl class="stats reveal">
+        <div><dt>Years</dt><dd><span class="count" data-count="{{years}}">{{years}}</span>+</dd></div>
+        <div><dt>Founded</dt><dd>{{since}}</dd></div>
+        <div><dt>Under one roof</dt><dd>Decor · Catering · Photo</dd></div>
+      </dl>
+    </div>
+    <div class="about__media">
+      <div class="about__img about__img--a clip-reveal" data-parallax="-0.08">{{picAbout1}}</div>
+      <div class="about__img about__img--b clip-reveal" data-parallax="0.16">{{picAbout2}}</div>
+    </div>
+  </div>
+</section>
+
+<section class="hscroll" data-hscroll aria-label="Gallery of our stages">
+  <div class="hscroll__sticky">
+    <div class="hscroll__head wrap">
+      <p class="label">02 · Gallery</p>
+      <h2 class="h2">Stages we've <em>dressed.</em></h2>
+      <div class="hscroll__progress" aria-hidden="true"><i data-hscroll-bar></i></div>
+    </div>
+    <div class="hscroll__track" data-hscroll-track>
+      {{gallery}}
+      <div class="hs-end"><p class="h3">Every mahal is a fresh canvas.</p><a class="link-arrow" href="/services/">See all services</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="services-prev">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label">03 · Services</p>
+      <h2 class="h2 reveal-lines">Pandhal to pandhi, <em>one team.</em></h2>
+      <a class="link-arrow" href="/services/">All services</a>
+    </div>
+    <div class="svc-grid">{{servicesPreview}}</div>
+  </div>
+</section>
+
+<section class="heritage" data-draw>
+  <div class="heritage__sticky">
+    <div class="heritage__art" aria-hidden="true">{{temple}}</div>
+    <div class="wrap heritage__copy">
+      <p class="label">04 · Rooted here</p>
+      <h2 class="h2">Built in the shadow of <em>the Big Temple.</em></h2>
+      <p>Thanjavur grew up around Rajaraja Chola's great vimana, and so did we. The gold of Tanjore paintings, the rhythm of carved pillars, the scent of jasmine at the temple gate: that is the vocabulary we design with.</p>
+      <p class="tamil" lang="ta">{{tamilTagline}}</p>
+    </div>
+  </div>
+</section>
+
+<section class="process">
+  <div class="wrap process__grid">
+    <div class="process__side">
+      <p class="label">05 · How it works</p>
+      <h2 class="h2">Four steps <em>to the muhurtham.</em></h2>
+      <button class="btn" type="button" data-book><span>Start with a meet</span></button>
+    </div>
+    <ol class="steps">
+      <li class="step reveal"><span class="step__n">01</span><div><h3>Meet</h3><p>Tell us your mahal, dates and family traditions. We visit the venue and listen first.</p></div></li>
+      <li class="step reveal"><span class="step__n">02</span><div><h3>Design</h3><p>We sketch the stage, entrance and dining hall together and fix flowers, colours and lighting.</p></div></li>
+      <li class="step reveal"><span class="step__n">03</span><div><h3>Build</h3><p>Our crew sets up through the night before, with fresh flowers strung on the day.</p></div></li>
+      <li class="step reveal"><span class="step__n">04</span><div><h3>Celebrate</h3><p>We stay on site through the function and handle the pack-down after. You just enjoy it.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="packages" id="packages">
+  <div class="wrap">
+    <div class="sec-head sec-head--center">
+      <p class="label">06 · Packages</p>
+      <h2 class="h2 reveal-lines">Three ways <em>to begin.</em></h2>
+    </div>
+    <div class="pkg-grid">
+      <article class="pkg reveal" style="--i:0"><div class="pkg__arch"><span>I</span></div><h3>Classic</h3><p>A clean, elegant stage with fresh flowers, entrance décor and the essentials done beautifully.</p><button class="link-arrow" type="button" data-book="Classic package">Ask for a quote</button></article>
+      <article class="pkg pkg--feature reveal" style="--i:1"><div class="pkg__arch"><span>II</span></div><h3>Traditional</h3><p>Pillared mandap, thoranam, banana trees, jasmine strings and a full Thanjavur-style wedding setting.</p><button class="link-arrow" type="button" data-book="Traditional package">Ask for a quote</button></article>
+      <article class="pkg reveal" style="--i:2"><div class="pkg__arch"><span>III</span></div><h3>Elegance</h3><p>Our combo: stage, entrance, selfie corner, car, garlands, catering and photography in one plan.</p><button class="link-arrow" type="button" data-book="Elegance package">Ask for a quote</button></article>
+    </div>
+  </div>
+</section>
+
+<section class="journal-prev">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label">07 · Journal</p>
+      <h2 class="h2 reveal-lines">Notes from <em>Thanjavur weddings.</em></h2>
+      <a class="link-arrow" href="/journal/">All notes</a>
+    </div>
+    <div class="post-grid">{{journalPreview}}</div>
+  </div>
+</section>
+
+<section class="faq-sec" id="faq">
+  <div class="wrap faq-grid">
+    <div><p class="label">08 · Questions</p><h2 class="h2">Asked <em>often.</em></h2></div>
+    <div class="faqs">{{faqHtml}}</div>
+  </div>
+</section>
+
+<section class="book-sec">
+  <div class="wrap book-grid">
+    <div class="book-sec__media clip-reveal" data-parallax="-0.06">{{picBook}}</div>
+    <div class="book-sec__copy">
+      <p class="label">09 · Book a meet</p>
+      <h2 class="h2">Your date, <em>our flowers.</em></h2>
+      <p>Share three details and we'll call you back to plan a venue visit. No obligation, no hard sell.</p>
+      <button class="btn magnetic" type="button" data-book><span>Book a meet</span></button>
+      <p class="book-sec__alt">or call <a href="{{tel1}}">{{phone1}}</a> · <a href="{{tel2}}">{{phone2}}</a></p>
+    </div>
+  </div>
+</section>

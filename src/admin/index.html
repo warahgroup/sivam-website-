@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Services admin · Sivam</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>{{css}}
+body{background:var(--sandal)}body::after{display:none}
+.adm{width:min(100% - 32px,1180px);margin:0 auto;padding:40px 0 100px}
+.adm-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:30px}
+.adm-top h1{font:400 clamp(30px,4vw,46px)/1 var(--serif)}
+.adm-top a{font-size:14px}
+.panel{background:var(--ivory);border:1px solid var(--line);border-radius:6px;padding:24px;margin-bottom:22px}
+.panel h2{font:400 24px/1.2 var(--serif);margin-bottom:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.f label{display:block;font:400 11px/1 var(--caps);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-bottom:7px}
+.f input,.f select,.f textarea{width:100%;padding:12px 14px;font:400 15px var(--sans);border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
+.f textarea{min-height:110px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{min-height:44px;padding:0 20px;font-size:14px}
+.status{font-size:14px;color:var(--ink-2)}.status.ok{color:var(--leaf)}.status.bad{color:#b3261e}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.ac{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.ac__img{aspect-ratio:4/3;background:var(--kumkum);display:grid;place-items:center;color:var(--gold-2);font:italic 16px var(--serif)}
+.ac__img img{width:100%;height:100%;object-fit:cover}
+.ac__b{padding:14px;flex:1}.ac__b .label{margin-bottom:6px}.ac__b h3{font:400 19px/1.2 var(--serif);margin-bottom:6px}.ac__b p{font-size:13px;color:var(--ink-2);margin:0}
+.ac__t{display:flex;border-top:1px solid var(--line)}.ac__t button{flex:1;padding:10px 0;font-size:13px}.ac__t button+button{border-left:1px solid var(--line)}.ac__t button:hover{background:var(--sandal)}
+.ac.is-new{outline:2px solid var(--gold)}
+.preview{width:160px;aspect-ratio:4/3;border-radius:4px;overflow:hidden;background:var(--sandal);border:1px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--ink-2)}
+.preview img{width:100%;height:100%;object-fit:cover}
+.help{font-size:14px;color:var(--ink-2);max-width:75ch}.help code{background:var(--sandal);padding:1px 5px;border-radius:3px}
+.dirty{display:none;background:var(--kumkum);color:var(--ivory);position:sticky;top:0;z-index:5;padding:12px 18px;border-radius:6px;margin-bottom:18px;align-items:center;justify-content:space-between;gap:12px}
+.dirty.on{display:flex}.dirty .btn{--bg:var(--gold);--fg:var(--ink)}
+</style>
+</head>
+<body>
+<main class="adm" data-owner="{{owner}}" data-repo="{{repo}}" data-branch="{{branch}}">
+  <div class="adm-top"><h1>Services admin</h1><a href="/services/" target="_blank" rel="noopener">View live services page →</a></div>
+
+  <section class="panel" id="connect">
+    <h2>1 · Connect</h2>
+    <p class="help">Changes are saved straight into the website's GitHub repository, and the site rebuilds itself within a minute or two. Paste a GitHub <b>fine-grained token</b> that has <code>Contents: Read and write</code> access to <code>{{owner}}/{{repo}}</code> only. It is stored in this browser and never sent anywhere except GitHub.</p>
+    <div class="row">
+      <div class="f"><label for="tok">GitHub token</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+      <div class="f"><label for="br">Branch</label><input id="br" value="{{branch}}"></div>
+    </div>
+    <div class="actions"><button class="btn" id="connectBtn" type="button"><span>Connect &amp; load</span></button><button class="btn btn--ghost" id="forget" type="button"><span>Forget token</span></button><span class="status" id="cstatus"></span></div>
+  </section>
+
+  <div class="dirty" id="dirty"><span><b id="dcount">0</b> unsaved change(s)</span><button class="btn" id="publish" type="button"><span>Publish to website</span></button></div>
+
+  <section class="panel" id="editor">
+    <h2 id="ftitle">2 · Add a service card</h2>
+    <form id="cardForm" autocomplete="off">
+      <div class="row">
+        <div class="f"><label for="cat">Category</label><select id="cat"></select></div>
+        <div class="f" id="newCatWrap" hidden><label for="newCat">New category name</label><input id="newCat" maxlength="40"></div>
+        <div class="f"><label for="title">Card title</label><input id="title" required maxlength="70"></div>
+      </div>
+      <div class="f" style="margin-top:14px"><label for="text">Card text</label><textarea id="text" required maxlength="320"></textarea></div>
+      <div class="row" style="margin-top:14px;align-items:end">
+        <div class="f"><label for="pic">Picture (JPG / PNG / WebP)</label><input id="pic" type="file" accept="image/*"></div>
+        <div class="preview" id="prev">No picture</div>
+      </div>
+      <div class="actions"><button class="btn" type="submit"><span id="saveLbl">Add card</span></button><button class="btn btn--ghost" type="button" id="cancelEdit" hidden><span>Cancel edit</span></button><button class="btn btn--ghost" type="button" id="clearPic"><span>Remove picture</span></button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="actions" style="margin:0 0 16px;justify-content:space-between"><h2 style="margin:0">3 · Cards on the services page</h2><button class="btn btn--ghost" type="button" id="dl"><span>Download services.json</span></button></div>
+    <div class="cards" id="cards"></div>
+  </section>
+  <p class="help">Tip: without a token you can still build cards here and use “Download services.json”, then replace <code>src/data/services.json</code> in the repository.</p>
+</main>
+<script src="/admin/admin.js" defer></script>
+</body>
+</html>
