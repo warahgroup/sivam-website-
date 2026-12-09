@@ -453,3 +453,15 @@ body.is-post .site-header:not(.is-scrolled) .menu-btn span:not(.sr){background:v
 .site-footer::before{content:"";position:absolute;top:0;left:0;right:0;height:30px;background:url(/assets/svg/frieze.svg) repeat-x center/auto 100%;border-bottom:1px solid var(--gold)}
 .marquee{border-top:0}
 @media (max-width:860px){.hero__gopuram{right:-10%;width:46vw;opacity:.25}.hero__reel{padding:110px 20px 0}.hero__seal{width:80px;margin-left:-40px;top:16px}.kural blockquote{white-space:normal}}
+
+/* phone-only swinging temple bell beside the hero heading */
+.hero__bell{display:none}
+@media (max-width:680px){
+  .hero h1{position:relative}
+  .hero__bell{display:flex;flex-direction:column;align-items:center;position:absolute;right:4px;top:-104px;width:1.35em;height:calc(104px + 1.8em);transform-origin:50% 0;animation:bell-swing 3.6s ease-in-out infinite;pointer-events:none;z-index:1}
+  .hero__chain{flex:1;width:3px;background:repeating-linear-gradient(to bottom,#c48f2a 0 7px,transparent 7px 10px);opacity:.85}
+  .hero__bell svg{width:100%;height:auto;flex:none;margin-top:-2px;filter:drop-shadow(0 6px 10px rgba(133,88,15,.28))}
+  .hero__clapper{transform-origin:32px 58px;animation:bell-swing 3.6s ease-in-out -.35s infinite}
+}
+@keyframes bell-swing{0%,100%{transform:rotate(4deg)}50%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.hero__bell,.hero__clapper{animation:none}}
