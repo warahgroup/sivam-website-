@@ -40,16 +40,22 @@ write('assets/logo/sivam-mono-gold.svg', read('assets/logo/sivam-mono.svg').repl
 const imgDir = join(SRC, 'assets/img');
 const imgFiles = new Set(readdirSync(imgDir));
 // <picture> for an optimised photo set, or a plain <img> for an uploaded file
+const photoMeta = Object.fromEntries((existsSync(join(SRC, 'data/photos.json')) ? JSON.parse(read('data/photos.json')) : []).map(p => [p.image.slice(4), p]));
 function pic(ref, alt, { sizes = '100vw', cls = '', eager = false, w = 1200, h = 800 } = {}) {
   const lazy = eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
   if (!ref) return '';
+  if (!ref.startsWith('img:')) { const m = ref.match(/-(\d+)x(\d+)-\w+\.webp$/); if (m) { w = +m[1]; h = +m[2]; } }
   if (!ref.startsWith('img:')) return `<img class="${cls}" src="${esc(ref)}" alt="${esc(alt)}" width="${w}" height="${h}" ${lazy}>`;
-  const n = ref.slice(4), widths = [640, 1200, 1800].filter(x => imgFiles.has(`${n}-${x}.avif`));
+  const n = ref.slice(4), m = photoMeta[n];
+  const widths = m ? m.widths : [640, 1200, 1800].filter(x => imgFiles.has(`${n}-${x}.avif`));
+  if (m) { w = m.w; h = m.h; }
   const set = ext => widths.map(x => `/assets/img/${n}-${x}.${ext} ${x}w`).join(', ');
   return `<picture><source type="image/avif" srcset="${set('avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set('webp')}" sizes="${sizes}"><img class="${cls}" src="/assets/img/${n}-1200.jpg" alt="${esc(alt)}" width="${w}" height="${h}" ${lazy}></picture>`;
 }
+const imgSrc = (ref, wantW = 1800) => { if (!ref?.startsWith('img:')) return ref; const n = ref.slice(4), m = photoMeta[n]; const ws = m ? m.widths : [640, 1200, 1800]; const x = ws.filter(v => v <= wantW).pop() || ws[0]; return `/assets/img/${n}-${x}.webp`; };
 const slug = s => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const tel = p => 'tel:' + p.replace(/[^+\d]/g, '');
+const wa = text => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 const svgInline = p => read(p).replace(/<\?xml[^>]*>/, '');
 
 /* ---------- thoranam (marigold & mango-leaf garland), generated ---------- */
@@ -159,11 +165,15 @@ const postCard = (p, i) => `<a class="post-card reveal" href="${p.url}" style="-
   <h3>${esc(p.title)}</h3><p class="post-card__ex">${esc(p.description)}</p><span class="link-arrow">Read the note</span></a>`;
 
 /* ---------- services ---------- */
+const ctxWa = svgInline('assets/svg/whatsapp.svg').trim();
 const motif = `<svg class="card-motif" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><circle cx="60" cy="60" r="10"/><path d="M60 20c12 14 12 26 0 40-12-14-12-26 0-40zM60 100c12-14 12-26 0-40-12 14-12 26 0 40zM20 60c14-12 26-12 40 0-14 12-26 12-40 0zM100 60c-14-12-26-12-40 0 14 12 26 12 40 0z"/><circle cx="60" cy="60" r="44" stroke-dasharray="1 6"/></g><g fill="currentColor"><circle cx="30" cy="30" r="2"/><circle cx="90" cy="30" r="2"/><circle cx="30" cy="90" r="2"/><circle cx="90" cy="90" r="2"/></g></svg>`;
 const serviceCard = (s, i) => `<article class="svc-card reveal" data-cat="${esc(slug(s.category))}" style="--i:${i % 6}">
   <div class="svc-card__media${s.image ? '' : ' is-motif'}">${s.image ? pic(s.image, `${s.title} by Sivam Events & Decors, Thanjavur`, { sizes: '(min-width: 1100px) 30vw, (min-width: 700px) 45vw, 100vw' }) : motif}</div>
   <div class="svc-card__body"><p class="label">${esc(s.category)}</p><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
-  <button class="link-arrow" type="button" data-book="${esc(s.title)}">Ask about this</button></div></article>`;
+  <div class="svc-card__acts"><a class="wa-link" href="${esc(wa(`Hi Sivam, I would like a quote for ${s.title}.`))}" target="_blank" rel="noopener">${ctxWa}Ask on WhatsApp</a><button class="link-arrow" type="button" data-book="${esc(s.title)}">Book a meet</button></div></div></article>`;
+const serviceTile = (s, i) => `<a class="svc-tile reveal" style="--i:${i % 5}" href="${esc(wa(`Hi Sivam, I would like a quote for ${s.title}.`))}" target="_blank" rel="noopener">
+  <div class="svc-tile__media">${pic(s.image, `${s.title} by Sivam Events & Decors, Thanjavur`, { sizes: '(min-width: 1100px) 20vw, (min-width: 700px) 30vw, 50vw' })}</div>
+  <h3>${esc(s.title)}</h3><span class="wa-link">${ctxWa}Ask on WhatsApp</span></a>`;
 const usedCats = svc.categories.filter(c => svc.services.some(s => s.category === c));
 const serviceFilters = `<div class="chips" role="tablist" aria-label="Filter services"><button class="chip is-on" data-filter="all" role="tab" aria-selected="true">All</button>${usedCats.map(c => `<button class="chip" role="tab" aria-selected="false" data-filter="${slug(c)}">${esc(c)}</button>`).join('')}</div>`;
 
@@ -199,6 +209,7 @@ const ctx = {
   logoWord: svgInline('assets/logo/sivam-word.svg').replace('<svg ', '<svg aria-hidden="true" class="logo-word" '),
   temple: svgInline('assets/svg/big-temple.svg'), thoranam: thoranam(),
   areas: site.areaServed.join(' · '), formEndpoint: site.formEndpoint,
+  waIcon: svgInline('assets/svg/whatsapp.svg').trim(), waLink: wa('Hi Sivam, I would like to know about decoration for my function.'),
 };
 const fill = (tpl, extra = {}) => tpl.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => (k in extra ? extra[k] : k in ctx ? ctx[k] : m));
 function page({ path, title, description, body, schema = [], ogImage = '/assets/img/og-cover.jpg', type = 'website', noindex = false, bodyClass = '' }) {
@@ -209,6 +220,11 @@ function page({ path, title, description, body, schema = [], ogImage = '/assets/
 
 /* ---------- pages ---------- */
 const gallery = media.gallery.map((s, i) => `<figure class="hs-item" style="--i:${i}"><div class="hs-media" data-parallax-x>${pic(s.image, `${s.caption}, wedding decoration in Thanjavur`, { sizes: '(min-width: 900px) 60vw, 90vw' })}</div><figcaption><span class="label">Plate ${String(i + 1).padStart(2, '0')}</span>${esc(s.caption)}</figcaption></figure>`).join('');
+const ribbonPics = media.gallery.slice(0, 16);
+const ribbon = ribbonPics.map(g => `<span class="ribbon__item">${pic(g.image, g.caption, { sizes: '240px' })}</span>`).join('');
+const albums = [...new Set(media.gallery.map(g => g.album || 'Other'))];
+const workFilters = `<div class="chips chips--work" role="tablist" aria-label="Filter photos"><button class="chip is-on" data-album="all" role="tab" aria-selected="true">All <small>${media.gallery.length}</small></button>${albums.map(a => `<button class="chip" role="tab" aria-selected="false" data-album="${slug(a)}">${esc(a)} <small>${media.gallery.filter(g => (g.album || 'Other') === a).length}</small></button>`).join('')}</div>`;
+const work = media.gallery.map((g, i) => `<figure class="work-item${i >= 12 ? ' is-extra' : ''}" data-album="${slug(g.album || 'Other')}"><button type="button" class="work-item__btn" data-full="${esc(imgSrc(g.image))}" aria-label="Open photo: ${esc(g.caption)}">${pic(g.image, `${g.caption}, decoration by Sivam Events & Decors`, { sizes: '(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw' })}</button><figcaption>${esc(g.album || '')}</figcaption></figure>`).join('');
 const reels = (await instagramReels()).slice(0, 8);
 const reelsHtml = reels.map((r, i) => `<a class="reel-card reveal" style="--i:${i % 4}" href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="Watch reel on Instagram: ${esc(r.caption || 'Sivam reel')}">
   <div class="reel-card__media">${r.thumb ? pic(r.thumb, r.caption || 'Sivam decoration reel', { sizes: '(min-width: 900px) 22vw, 45vw', w: 540, h: 960 }) : ''}<span class="reel-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>
@@ -225,7 +241,8 @@ const pageCtx = {
   picServicesHero: pic(media.servicesHero, 'Green floral wedding stage decoration in a Thanjavur mahal', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
   picJournalHero: pic(media.journalHero, 'Ivory floral arch reception stage', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
   picBook: pic(media.book, 'Rose wall reception stage with gold jaali panels', { sizes: '(min-width: 900px) 40vw, 100vw' }),
-  gallery, faqHtml,
+  gallery, faqHtml, ribbon, work, workFilters, photoCount: media.gallery.length,
+  serviceTiles: svc.services.filter(s => s.image).map(serviceTile).join(''),
   servicesPreview: svc.services.slice(0, 6).map(serviceCard).join(''),
   servicesAll: svc.services.map(serviceCard).join(''), serviceFilters,
   journalPreview: posts.slice(0, 3).map(postCard).join(''),

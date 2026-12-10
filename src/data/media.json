@@ -1,31 +1,261 @@
 {
-  "heroVideo": "/assets/video/sivam-showreel-dummy.mp4",
-  "heroPoster": "/assets/video/showreel-poster.webp",
-  "about1": "img:golden-pillar-lotus-wedding-stage",
-  "about2": "img:teal-heritage-reception-stage",
-  "book": "img:gold-rose-wall-wedding-stage",
-  "servicesHero": "img:green-floral-wedding-stage",
+  "heroVideo": "/assets/video/sivam-decors-showreel.mp4",
+  "heroPoster": "/assets/video/sivam-decors-showreel-poster.webp",
+  "about1": "img:stage-red-lotus-gold-pillars",
+  "about2": "img:entrance-gold-carved-red-carpet",
+  "book": "img:manavarai-gold-pillar-floral",
+  "servicesHero": "img:entrance-drape-canopy-pathway",
   "journalHero": "img:white-floral-arch-reception-stage",
   "gallery": [
     {
-      "image": "img:golden-pillar-lotus-wedding-stage",
-      "caption": "Golden pillar muhurtham mandap"
+      "image": "img:stage-red-lotus-gold-pillars",
+      "album": "Stage",
+      "caption": "Wedding stage with red lotus centrepiece and gold pillars"
     },
     {
-      "image": "img:green-floral-wedding-stage",
-      "caption": "Garden-green floral stage"
+      "image": "img:entrance-gold-carved-red-carpet",
+      "album": "Entrance",
+      "caption": "Gold carved entrance corridor with red carpet, Thanjavur"
     },
     {
-      "image": "img:gold-rose-wall-wedding-stage",
-      "caption": "Rose wall with gold jaali"
+      "image": "img:manavarai-gold-temple-style",
+      "album": "Manavarai",
+      "caption": "Temple-style gold manavarai with carved panels"
     },
     {
-      "image": "img:white-floral-arch-reception-stage",
-      "caption": "Ivory arches and wisteria canopy"
+      "image": "img:stage-teal-heritage-gold-stencil",
+      "album": "Stage",
+      "caption": "Teal heritage reception stage with gold stencil panels"
     },
     {
-      "image": "img:teal-heritage-reception-stage",
-      "caption": "Heritage teal with gold stencil"
+      "image": "img:entrance-red-white-pandhal",
+      "album": "Entrance",
+      "caption": "Red and white pandhal entrance with flower border, Thanjavur"
+    },
+    {
+      "image": "img:stage-white-floral-arch-reception",
+      "album": "Stage",
+      "caption": "Ivory reception stage with white floral arches and wisteria"
+    },
+    {
+      "image": "img:entrance-drape-canopy-pathway",
+      "album": "Entrance",
+      "caption": "Drape canopy pathway with red carpet and flowers, Thanjavur"
+    },
+    {
+      "image": "img:stage-green-pink-floral-thanjavur",
+      "album": "Stage",
+      "caption": "Wedding stage with green and pink floral backdrop and flower border, Thanjavur"
+    },
+    {
+      "image": "img:entrance-lotus-lights-night",
+      "album": "Entrance",
+      "caption": "Golden lotus light entrance lit up at night, Thanjavur"
+    },
+    {
+      "image": "img:stage-teal-reception-lit-columns",
+      "album": "Stage",
+      "caption": "Teal reception stage with lit columns and floral border"
+    },
+    {
+      "image": "img:entrance-drape-canopy-outdoor",
+      "album": "Entrance",
+      "caption": "Outdoor drape canopy entrance with floral top, Thanjavur"
+    },
+    {
+      "image": "img:manavarai-red-lotus-pillars",
+      "album": "Manavarai",
+      "caption": "Manavarai with red lotus backdrop and pillars"
+    },
+    {
+      "image": "img:stage-pink-rose-wall-yellow-drape",
+      "album": "Stage",
+      "caption": "Pink rose wall stage with yellow drapes and flower bed"
+    },
+    {
+      "image": "img:entrance-cream-drape-walkway",
+      "album": "Entrance",
+      "caption": "Cream drape entrance walkway with lights, Thanjavur"
+    },
+    {
+      "image": "img:manavarai-rose-canopy-mandap",
+      "album": "Manavarai",
+      "caption": "Manavarai mandap with rose canopy and flower border"
+    },
+    {
+      "image": "img:church-altar-floral-arch",
+      "album": "Church",
+      "caption": "Church altar with floral arch and drapes"
+    },
+    {
+      "image": "img:car-decoration-pink-ribbon",
+      "album": "Car",
+      "caption": "Wedding car decorated with pink ribbon and roses"
+    },
+    {
+      "image": "img:birthday-jungle-first-birthday",
+      "album": "Birthday",
+      "caption": "Jungle-theme first birthday decoration with balloons"
+    },
+    {
+      "image": "img:welcome-board-floral-name",
+      "album": "Welcome boards",
+      "caption": "Floral welcome name board"
+    },
+    {
+      "image": "img:garland-rose-jasmine-pair",
+      "album": "Garlands",
+      "caption": "Pair of rose and jasmine wedding garlands"
+    },
+    {
+      "image": "img:palanquin-bride-entry-floral",
+      "album": "Bride entry",
+      "caption": "Floral phoolon ki chadar canopy for the bride entry"
+    },
+    {
+      "image": "img:outdoor-jasmine-arch-garden",
+      "album": "Outdoor",
+      "caption": "Outdoor garden arch with jasmine strings"
+    },
+    {
+      "image": "img:stage-wisteria-canopy-garden",
+      "album": "Stage",
+      "caption": "Garden-style stage with hanging wisteria canopy and swing sofa"
+    },
+    {
+      "image": "img:entrance-floral-arch-mahal",
+      "album": "Entrance",
+      "caption": "Floral arches at a mahal entrance with red carpet, Thanjavur"
+    },
+    {
+      "image": "img:manavarai-carved-pillar-outdoor",
+      "album": "Manavarai",
+      "caption": "Outdoor manavarai with carved pillars and jasmine strings"
+    },
+    {
+      "image": "img:church-pew-flower-bows",
+      "album": "Church",
+      "caption": "Church pews decorated with flower bows and ribbons"
+    },
+    {
+      "image": "img:car-decoration-white-roses",
+      "album": "Car",
+      "caption": "White wedding car with cream rose bonnet decoration"
+    },
+    {
+      "image": "img:birthday-lotus-pichwai-swing",
+      "album": "Birthday",
+      "caption": "Lotus and peacock themed swing decoration"
+    },
+    {
+      "image": "img:welcome-letters-photo-board",
+      "album": "Welcome boards",
+      "caption": "WELCOME letter boards with couple photos"
+    },
+    {
+      "image": "img:garland-pink-lotus-pair",
+      "album": "Garlands",
+      "caption": "Pink rose wedding garlands on stands"
+    },
+    {
+      "image": "img:palanquin-bride-entry-roses",
+      "album": "Bride entry",
+      "caption": "Rose canopy carried over the bride at her entry"
+    },
+    {
+      "image": "img:stage-ivory-arch-floral-sofa",
+      "album": "Stage",
+      "caption": "Ivory arch stage with a floral sofa and pastel flower wall"
+    },
+    {
+      "image": "img:entrance-floral-steps",
+      "album": "Entrance",
+      "caption": "Flower-lined entrance steps with welcome board, Thanjavur"
+    },
+    {
+      "image": "img:manavarai-gold-pillar-floral",
+      "album": "Manavarai",
+      "caption": "Gold pillar manavarai with floral canopy"
+    },
+    {
+      "image": "img:church-aisle-red-drapes",
+      "album": "Church",
+      "caption": "Church aisle with red drapes and lights"
+    },
+    {
+      "image": "img:car-decoration-purple-net",
+      "album": "Car",
+      "caption": "Wedding car with purple net and flower bouquet"
+    },
+    {
+      "image": "img:birthday-peacock-stage",
+      "album": "Birthday",
+      "caption": "Peacock-theme function stage with sofa and flowers"
+    },
+    {
+      "image": "img:welcome-photo-panels-flowers",
+      "album": "Welcome boards",
+      "caption": "Couple photo panels with white flowers"
+    },
+    {
+      "image": "img:garland-collection",
+      "album": "Garlands",
+      "caption": "Rows of fresh wedding garlands"
+    },
+    {
+      "image": "img:stage-kolam-backdrop-traditional",
+      "album": "Stage",
+      "caption": "Traditional stage with a kolam-pattern backdrop and brass lamps"
+    },
+    {
+      "image": "img:entrance-drape-floral-gate",
+      "album": "Entrance",
+      "caption": "Drape and flower gate entrance with red carpet, Thanjavur"
+    },
+    {
+      "image": "img:manavarai-green-wall-floral",
+      "album": "Manavarai",
+      "caption": "Manavarai with green wall and red floral strings"
+    },
+    {
+      "image": "img:church-mary-floral-frame",
+      "album": "Church",
+      "caption": "Floral frame around a Mother Mary statue with lights"
+    },
+    {
+      "image": "img:car-decoration-lilac-bouquet",
+      "album": "Car",
+      "caption": "Wedding car with lilac drape and rose bouquet"
+    },
+    {
+      "image": "img:birthday-photo-board",
+      "album": "Birthday",
+      "caption": "First-year photo board with flowers"
+    },
+    {
+      "image": "img:welcome-letters-sunset",
+      "album": "Welcome boards",
+      "caption": "White WELCOME letter boards at sunset"
+    },
+    {
+      "image": "img:entrance-green-lattice-tunnel",
+      "album": "Entrance",
+      "caption": "Green lattice flower tunnel entrance, Thanjavur"
+    },
+    {
+      "image": "img:birthday-name-balloon-setup",
+      "album": "Birthday",
+      "caption": "Birthday name setup with balloons and flowers"
+    },
+    {
+      "image": "img:entrance-floral-doorway",
+      "album": "Entrance",
+      "caption": "Floral doorway entrance with drapes, Thanjavur"
+    },
+    {
+      "image": "img:birthday-gold-balloon-one",
+      "album": "Birthday",
+      "caption": "Gold and cream balloon first birthday decoration"
     }
   ]
 }

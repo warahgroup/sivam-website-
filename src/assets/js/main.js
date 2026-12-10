@@ -46,7 +46,6 @@
   const hs = $('[data-hscroll]'), track = $('[data-hscroll-track]'), bar = $('[data-hscroll-bar]');
   const hsMedia = $$('[data-parallax-x] img');
   const draws = $$('[data-draw]');
-  const floatBook = $('[data-float-book]'), bookSec = $('.book-sec, .site-footer');
   let hsDist = 0;
   const sizeHs = () => {
     if (!hs) return;
@@ -68,7 +67,6 @@
       track.style.transform = `translate3d(${(-p * hsDist).toFixed(1)}px,0,0)`; bar?.style.setProperty('--p', p.toFixed(3));
       for (const img of hsMedia) { const b = img.getBoundingClientRect(); const c = (b.left + b.width / 2 - innerWidth / 2) / innerWidth; img.style.setProperty('--x', `${(-8 - c * 8).toFixed(2)}%`); }
     }
-    if (floatBook) { const show = y > h * .8 && !(bookSec && bookSec.getBoundingClientRect().top < h * .9); floatBook.classList.toggle('is-on', show); }
     for (const s of draws) {
       const r = s.getBoundingClientRect(), p = Math.min(1, Math.max(0, (-r.top + h * .35) / (r.height - h * .4)));
       s.style.setProperty('--draw', reduce ? 1 : p.toFixed(3));
@@ -87,16 +85,71 @@
     b.addEventListener('pointerleave', () => { b.style.transform = ''; });
   });
 
-  /* ---------- hero reel ---------- */
+  /* ---------- hero reel: muted autoplay loop, sound toggle, pause off-screen ---------- */
   const reel = $('[data-reel]');
   if (reel) {
-    const v = $('video', reel), btn = $('.reel__play', reel);
-    const toggle = () => { if (v.paused) { v.play(); } else { v.pause(); } };
-    btn.addEventListener('click', toggle); v.addEventListener('click', toggle);
-    v.addEventListener('play', () => { reel.classList.add('is-playing'); btn.setAttribute('aria-label', 'Pause showreel'); btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>'; });
-    v.addEventListener('pause', () => { reel.classList.remove('is-playing'); btn.setAttribute('aria-label', 'Play showreel'); btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>'; });
-    v.addEventListener('ended', () => { v.currentTime = 0; });
+    const v = $('video', reel), snd = $('.reel__sound', reel);
+    v.muted = true;
+    const tryPlay = () => v.play().catch(() => {});
+    if (reduce) { v.removeAttribute('autoplay'); v.pause(); reel.classList.remove('is-playing'); }
+    else new IntersectionObserver(es => es.forEach(e => (e.isIntersecting ? tryPlay() : v.pause())), { threshold: .15 }).observe(v);
+    v.addEventListener('play', () => reel.classList.add('is-playing'));
+    v.addEventListener('pause', () => reel.classList.remove('is-playing'));
+    snd?.addEventListener('click', () => {
+      v.muted = !v.muted; snd.setAttribute('aria-pressed', String(!v.muted)); snd.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off');
+      reel.classList.toggle('has-sound', !v.muted); if (!v.muted) tryPlay();
+    });
   }
+
+  /* ---------- work gallery: album filter, show more, lightbox ---------- */
+  $$('[data-work]').forEach(grid => {
+    const sec = grid.closest('section'), more = $('[data-work-more]', sec);
+    const chips = $$('.chip[data-album]', sec);
+    let album = 'all', expanded = false;
+    const apply = () => {
+      let n = 0;
+      $$('.work-item', grid).forEach(it => {
+        const match = album === 'all' || it.dataset.album === album;
+        const show = match && (expanded || album !== 'all' || n < 12);
+        if (match) n++;
+        it.hidden = !show;
+      });
+      if (more) more.parentElement.hidden = expanded || album !== 'all' || n <= 12;
+    };
+    chips.forEach(ch => ch.addEventListener('click', () => {
+      album = ch.dataset.album;
+      chips.forEach(c => { c.classList.toggle('is-on', c === ch); c.setAttribute('aria-selected', c === ch); });
+      apply();
+    }));
+    more?.addEventListener('click', () => { expanded = true; apply(); });
+    $$('.work-item', grid).forEach(it => it.classList.remove('is-extra'));
+    apply();
+  });
+  const lbItems = () => $$('.work-item:not([hidden]) [data-full]');
+  let lb = null, lbI = 0;
+  const lbShow = i => {
+    const items = lbItems(); if (!items.length) return;
+    lbI = (i + items.length) % items.length; const b = items[lbI], img = $('img', b);
+    $('img', lb).src = b.dataset.full; $('img', lb).alt = img.alt; $('.lb__cap', lb).textContent = `${lbI + 1} / ${items.length} · ${img.alt.replace(/, decoration by.*$/, '')}`;
+  };
+  const lbClose = () => { lb.hidden = true; d.body.style.overflow = ''; lb._from?.focus(); };
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-full]'); if (!b) return;
+    if (!lb) {
+      lb = d.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Photo viewer');
+      lb.innerHTML = '<button class="lb__x" type="button" aria-label="Close">×</button><button class="lb__nav lb__prev" type="button" aria-label="Previous photo">‹</button><figure><img alt=""><figcaption class="lb__cap"></figcaption></figure><button class="lb__nav lb__next" type="button" aria-label="Next photo">›</button>';
+      d.body.append(lb);
+      lb.addEventListener('click', ev => {
+        if (ev.target.closest('.lb__prev')) lbShow(lbI - 1); else if (ev.target.closest('.lb__next')) lbShow(lbI + 1);
+        else if (ev.target.closest('.lb__x') || ev.target === lb || ev.target.tagName === 'FIGURE') lbClose();
+      });
+      let x0 = null;
+      lb.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', ev => { if (x0 == null) return; const dx = ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) lbShow(lbI + (dx < 0 ? 1 : -1)); x0 = null; });
+      d.addEventListener('keydown', ev => { if (lb.hidden) return; if (ev.key === 'Escape') lbClose(); if (ev.key === 'ArrowRight') lbShow(lbI + 1); if (ev.key === 'ArrowLeft') lbShow(lbI - 1); });
+    }
+    lb._from = b; lb.hidden = false; d.body.style.overflow = 'hidden'; lbShow(lbItems().indexOf(b)); $('.lb__x', lb).focus();
+  });
 
   /* ---------- service filters ---------- */
   $$('.chip[data-filter]').forEach(ch => ch.addEventListener('click', () => {
@@ -138,9 +191,16 @@
     if (mahal.length < 2) return bad(form.mahal, 'Which mahal or venue is the function at?');
     if (!/^[6-9]\d{9}$/.test(phone)) return bad(form.phone, 'Please enter a valid 10-digit mobile number.');
     const lead = { name, mahal, phone: '+91' + phone, interest: form.interest.value, page: location.pathname, at: new Date().toISOString() };
+    const waBtn = $('[data-done-wa]');
+    const waText = `Hi Sivam, I'd like to book a meet.\nName: ${name}\nMahal / venue: ${mahal}\nPhone: +91 ${phone}${lead.interest ? `\nInterested in: ${lead.interest}` : ''}`;
+    const waUrl = waBtn ? waBtn.href.split('?')[0] + '?text=' + encodeURIComponent(waText) : '';
+    if (waBtn) waBtn.href = waUrl;
+    const hasEndpoint = FORM_ENDPOINT && !FORM_ENDPOINT.startsWith('__');
+    // No form inbox set up yet: hand the details straight to WhatsApp so the lead reaches Sivam.
+    if (!hasEndpoint && waUrl) window.open(waUrl, '_blank', 'noopener');
     form.classList.add('is-sending');
     try {
-      if (FORM_ENDPOINT && !FORM_ENDPOINT.startsWith('__')) {
+      if (hasEndpoint) {
         const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(lead) });
         if (!r.ok) throw new Error(r.status);
       } else {

@@ -1,0 +1,565 @@
+[
+ {
+  "image": "img:stage-green-pink-floral-thanjavur",
+  "album": "Stage",
+  "alt": "Wedding stage with green and pink floral backdrop and flower border, Thanjavur",
+  "w": 1800,
+  "h": 1200,
+  "widths": [
+   640,
+   1200,
+   1800
+  ]
+ },
+ {
+  "image": "img:stage-red-lotus-gold-pillars",
+  "album": "Stage",
+  "alt": "Wedding stage with red lotus centrepiece and gold pillars",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1200,
+   1280
+  ]
+ },
+ {
+  "image": "img:stage-teal-heritage-gold-stencil",
+  "album": "Stage",
+  "alt": "Teal heritage reception stage with gold stencil panels",
+  "w": 1200,
+  "h": 800,
+  "widths": [
+   640,
+   1200
+  ]
+ },
+ {
+  "image": "img:stage-teal-reception-lit-columns",
+  "album": "Stage",
+  "alt": "Teal reception stage with lit columns and floral border",
+  "w": 1200,
+  "h": 800,
+  "widths": [
+   640,
+   1200
+  ]
+ },
+ {
+  "image": "img:stage-white-floral-arch-reception",
+  "album": "Stage",
+  "alt": "Ivory reception stage with white floral arches and wisteria",
+  "w": 1184,
+  "h": 1184,
+  "widths": [
+   640,
+   1184
+  ]
+ },
+ {
+  "image": "img:stage-pink-rose-wall-yellow-drape",
+  "album": "Stage",
+  "alt": "Pink rose wall stage with yellow drapes and flower bed",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1200,
+   1280
+  ]
+ },
+ {
+  "image": "img:stage-wisteria-canopy-garden",
+  "album": "Stage",
+  "alt": "Garden-style stage with hanging wisteria canopy and swing sofa",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1200,
+   1280
+  ]
+ },
+ {
+  "image": "img:stage-ivory-arch-floral-sofa",
+  "album": "Stage",
+  "alt": "Ivory arch stage with a floral sofa and pastel flower wall",
+  "w": 1800,
+  "h": 2400,
+  "widths": [
+   640,
+   1200,
+   1800
+  ]
+ },
+ {
+  "image": "img:stage-kolam-backdrop-traditional",
+  "album": "Stage",
+  "alt": "Traditional stage with a kolam-pattern backdrop and brass lamps",
+  "w": 736,
+  "h": 500,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:entrance-cream-drape-walkway",
+  "album": "Entrance",
+  "alt": "Cream drape entrance walkway with lights, Thanjavur",
+  "w": 1280,
+  "h": 572,
+  "widths": [
+   640,
+   1200,
+   1280
+  ]
+ },
+ {
+  "image": "img:entrance-lotus-lights-night",
+  "album": "Entrance",
+  "alt": "Golden lotus light entrance lit up at night, Thanjavur",
+  "w": 1800,
+  "h": 1350,
+  "widths": [
+   640,
+   1200,
+   1800
+  ]
+ },
+ {
+  "image": "img:entrance-gold-carved-red-carpet",
+  "album": "Entrance",
+  "alt": "Gold carved entrance corridor with red carpet, Thanjavur",
+  "w": 1800,
+  "h": 1350,
+  "widths": [
+   640,
+   1200,
+   1800
+  ]
+ },
+ {
+  "image": "img:entrance-red-white-pandhal",
+  "album": "Entrance",
+  "alt": "Red and white pandhal entrance with flower border, Thanjavur",
+  "w": 1800,
+  "h": 1350,
+  "widths": [
+   640,
+   1200,
+   1800
+  ]
+ },
+ {
+  "image": "img:entrance-floral-arch-mahal",
+  "album": "Entrance",
+  "alt": "Floral arches at a mahal entrance with red carpet, Thanjavur",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1200,
+   1280
+  ]
+ },
+ {
+  "image": "img:entrance-floral-steps",
+  "album": "Entrance",
+  "alt": "Flower-lined entrance steps with welcome board, Thanjavur",
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   640,
+   960
+  ]
+ },
+ {
+  "image": "img:entrance-drape-floral-gate",
+  "album": "Entrance",
+  "alt": "Drape and flower gate entrance with red carpet, Thanjavur",
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   640,
+   1200,
+   1280
+  ]
+ },
+ {
+  "image": "img:entrance-drape-canopy-outdoor",
+  "album": "Entrance",
+  "alt": "Outdoor drape canopy entrance with floral top, Thanjavur",
+  "w": 1800,
+  "h": 1200,
+  "widths": [
+   640,
+   1200,
+   1800
+  ]
+ },
+ {
+  "image": "img:entrance-drape-canopy-pathway",
+  "album": "Entrance",
+  "alt": "Drape canopy pathway with red carpet and flowers, Thanjavur",
+  "w": 1800,
+  "h": 1200,
+  "widths": [
+   640,
+   1200,
+   1800
+  ]
+ },
+ {
+  "image": "img:entrance-green-lattice-tunnel",
+  "album": "Entrance",
+  "alt": "Green lattice flower tunnel entrance, Thanjavur",
+  "w": 1600,
+  "h": 1200,
+  "widths": [
+   640,
+   1200,
+   1600
+  ]
+ },
+ {
+  "image": "img:entrance-floral-doorway",
+  "album": "Entrance",
+  "alt": "Floral doorway entrance with drapes, Thanjavur",
+  "w": 1280,
+  "h": 572,
+  "widths": [
+   640,
+   1200,
+   1280
+  ]
+ },
+ {
+  "image": "img:manavarai-rose-canopy-mandap",
+  "album": "Manavarai",
+  "alt": "Manavarai mandap with rose canopy and flower border",
+  "w": 720,
+  "h": 526,
+  "widths": [
+   640,
+   720
+  ]
+ },
+ {
+  "image": "img:manavarai-carved-pillar-outdoor",
+  "album": "Manavarai",
+  "alt": "Outdoor manavarai with carved pillars and jasmine strings",
+  "w": 1078,
+  "h": 817,
+  "widths": [
+   640,
+   1078
+  ]
+ },
+ {
+  "image": "img:manavarai-gold-temple-style",
+  "album": "Manavarai",
+  "alt": "Temple-style gold manavarai with carved panels",
+  "w": 1080,
+  "h": 499,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ {
+  "image": "img:manavarai-red-lotus-pillars",
+  "album": "Manavarai",
+  "alt": "Manavarai with red lotus backdrop and pillars",
+  "w": 1280,
+  "h": 963,
+  "widths": [
+   640,
+   1200,
+   1280
+  ]
+ },
+ {
+  "image": "img:manavarai-gold-pillar-floral",
+  "album": "Manavarai",
+  "alt": "Gold pillar manavarai with floral canopy",
+  "w": 1080,
+  "h": 689,
+  "widths": [
+   640,
+   1080
+  ]
+ },
+ {
+  "image": "img:manavarai-green-wall-floral",
+  "album": "Manavarai",
+  "alt": "Manavarai with green wall and red floral strings",
+  "w": 735,
+  "h": 490,
+  "widths": [
+   640,
+   735
+  ]
+ },
+ {
+  "image": "img:church-altar-floral-arch",
+  "album": "Church",
+  "alt": "Church altar with floral arch and drapes",
+  "w": 736,
+  "h": 1097,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:church-pew-flower-bows",
+  "album": "Church",
+  "alt": "Church pews decorated with flower bows and ribbons",
+  "w": 1200,
+  "h": 1600,
+  "widths": [
+   640,
+   1200
+  ]
+ },
+ {
+  "image": "img:church-aisle-red-drapes",
+  "album": "Church",
+  "alt": "Church aisle with red drapes and lights",
+  "w": 735,
+  "h": 1240,
+  "widths": [
+   640,
+   735
+  ]
+ },
+ {
+  "image": "img:church-mary-floral-frame",
+  "album": "Church",
+  "alt": "Floral frame around a Mother Mary statue with lights",
+  "w": 1199,
+  "h": 1570,
+  "widths": [
+   640,
+   1199
+  ]
+ },
+ {
+  "image": "img:car-decoration-pink-ribbon",
+  "album": "Car",
+  "alt": "Wedding car decorated with pink ribbon and roses",
+  "w": 735,
+  "h": 588,
+  "widths": [
+   640,
+   735
+  ]
+ },
+ {
+  "image": "img:car-decoration-white-roses",
+  "album": "Car",
+  "alt": "White wedding car with cream rose bonnet decoration",
+  "w": 1200,
+  "h": 1200,
+  "widths": [
+   640,
+   1200
+  ]
+ },
+ {
+  "image": "img:car-decoration-purple-net",
+  "album": "Car",
+  "alt": "Wedding car with purple net and flower bouquet",
+  "w": 864,
+  "h": 1152,
+  "widths": [
+   640,
+   864
+  ]
+ },
+ {
+  "image": "img:car-decoration-lilac-bouquet",
+  "album": "Car",
+  "alt": "Wedding car with lilac drape and rose bouquet",
+  "w": 1200,
+  "h": 1500,
+  "widths": [
+   640,
+   1200
+  ]
+ },
+ {
+  "image": "img:birthday-jungle-first-birthday",
+  "album": "Birthday",
+  "alt": "Jungle-theme first birthday decoration with balloons",
+  "w": 736,
+  "h": 981,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:birthday-lotus-pichwai-swing",
+  "album": "Birthday",
+  "alt": "Lotus and peacock themed swing decoration",
+  "w": 610,
+  "h": 563,
+  "widths": [
+   610
+  ]
+ },
+ {
+  "image": "img:birthday-peacock-stage",
+  "album": "Birthday",
+  "alt": "Peacock-theme function stage with sofa and flowers",
+  "w": 1179,
+  "h": 866,
+  "widths": [
+   640,
+   1179
+  ]
+ },
+ {
+  "image": "img:birthday-photo-board",
+  "album": "Birthday",
+  "alt": "First-year photo board with flowers",
+  "w": 640,
+  "h": 1136,
+  "widths": [
+   640
+  ]
+ },
+ {
+  "image": "img:birthday-name-balloon-setup",
+  "album": "Birthday",
+  "alt": "Birthday name setup with balloons and flowers",
+  "w": 736,
+  "h": 920,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:birthday-gold-balloon-one",
+  "album": "Birthday",
+  "alt": "Gold and cream balloon first birthday decoration",
+  "w": 736,
+  "h": 977,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:garland-rose-jasmine-pair",
+  "album": "Garlands",
+  "alt": "Pair of rose and jasmine wedding garlands",
+  "w": 736,
+  "h": 1104,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:garland-pink-lotus-pair",
+  "album": "Garlands",
+  "alt": "Pink rose wedding garlands on stands",
+  "w": 736,
+  "h": 1104,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:garland-collection",
+  "album": "Garlands",
+  "alt": "Rows of fresh wedding garlands",
+  "w": 1024,
+  "h": 1024,
+  "widths": [
+   640,
+   1024
+  ]
+ },
+ {
+  "image": "img:palanquin-bride-entry-floral",
+  "album": "Bride entry",
+  "alt": "Floral phoolon ki chadar canopy for the bride entry",
+  "w": 640,
+  "h": 799,
+  "widths": [
+   640
+  ]
+ },
+ {
+  "image": "img:palanquin-bride-entry-roses",
+  "album": "Bride entry",
+  "alt": "Rose canopy carried over the bride at her entry",
+  "w": 736,
+  "h": 1104,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:welcome-board-floral-name",
+  "album": "Welcome boards",
+  "alt": "Floral welcome name board",
+  "w": 736,
+  "h": 920,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:welcome-letters-photo-board",
+  "album": "Welcome boards",
+  "alt": "WELCOME letter boards with couple photos",
+  "w": 735,
+  "h": 490,
+  "widths": [
+   640,
+   735
+  ]
+ },
+ {
+  "image": "img:welcome-photo-panels-flowers",
+  "album": "Welcome boards",
+  "alt": "Couple photo panels with white flowers",
+  "w": 1170,
+  "h": 1332,
+  "widths": [
+   640,
+   1170
+  ]
+ },
+ {
+  "image": "img:welcome-letters-sunset",
+  "album": "Welcome boards",
+  "alt": "White WELCOME letter boards at sunset",
+  "w": 736,
+  "h": 917,
+  "widths": [
+   640,
+   736
+  ]
+ },
+ {
+  "image": "img:outdoor-jasmine-arch-garden",
+  "album": "Outdoor",
+  "alt": "Outdoor garden arch with jasmine strings",
+  "w": 736,
+  "h": 1308,
+  "widths": [
+   640,
+   736
+  ]
+ }
+]

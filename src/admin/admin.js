@@ -21,7 +21,7 @@
   const pathOfRef = ref => 'src' + ref; // '/assets/uploads/x.webp' -> 'src/assets/uploads/x.webp'
   const thumb = ref => {
     if (!ref) return '';
-    if (ref.startsWith('img:')) return `${B}/assets/img/${ref.slice(4)}-640.webp`;
+    if (ref.startsWith("img:")) return `${B}/assets/img/${ref.slice(4)}-1200.jpg`;
     const f = files.get(pathOfRef(ref)); if (f?.url) return f.url;
     return /^https?:/.test(ref) ? ref : B + ref;
   };
@@ -64,7 +64,7 @@
     const bmp = await createImageBitmap(file); const w = Math.min(max, bmp.width), h = Math.round(bmp.height * w / bmp.width);
     const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.getContext('2d').drawImage(bmp, 0, 0, w, h);
     const blob = await new Promise(r => c.toBlob(r, 'image/webp', .82));
-    const name = `${slug(hint || file.name.replace(/\.\w+$/, ''))}-${stamp()}.webp`;
+    const name = `${slug(hint || file.name.replace(/\.\w+$/, '')).slice(0, 50)}-${w}x${h}-${stamp()}.webp`;
     files.set(`${P.up}/${name}`, { content: await readB64(blob), encoding: 'base64', url: URL.createObjectURL(blob) });
     return `/assets/uploads/${name}`;
   }
@@ -157,16 +157,18 @@
 
   /* ---------- site images & video ---------- */
   const SLOTS = [
-    ['heroVideo', 'Home: hero reel video', 'video'], ['heroPoster', 'Home: hero reel cover picture (vertical)'],
-    ['about1', 'Home: Our story, large arch photo'], ['about2', 'Home: Our story, small photo'], ['book', 'Home: Book a meet photo'],
+    ['heroVideo', 'Home: hero video (plays muted, on loop; vertical MP4)', 'video'], ['heroPoster', 'Home: picture shown while the video loads (vertical)'],
+    ['about1', 'Home: Our story, large arch photo'], ['about2', 'Home: Our story, small photo'], ['book', 'Home: Talk to us photo'],
     ['servicesHero', 'Services page: top banner'], ['journalHero', 'Journal page: top banner']];
   function renderMedia() {
     const M = D.media;
     $('#slots').innerHTML = SLOTS.map(([k, label, kind]) => `<article class="ac"><div class="ac__img${k.startsWith('hero') ? ' ac__img--tall' : ''}">${kind === 'video' ? `<video src="${esc(thumb(M[k]))}" muted playsinline controls preload="metadata"></video>` : M[k] ? `<img src="${esc(thumb(M[k]))}" alt="">` : 'Empty'}</div>
       <div class="ac__b"><p class="label">${esc(label)}</p></div>
       <div class="ac__t"><label>Replace…<input type="file" data-slot="${k}" accept="${kind === 'video' ? 'video/mp4' : 'image/*'}"></label></div></article>`).join('');
+    const albums = [...new Set(M.gallery.map(g => g.album).filter(Boolean))];
+    $('#albums').innerHTML = albums.map(a => `<option value="${esc(a)}">`).join('');
     $('#gallery').innerHTML = M.gallery.map((g, i) => `<article class="ac"><div class="ac__img"><img src="${esc(thumb(g.image))}" alt=""></div>
-      <div class="ac__b"><p class="label">Plate ${i + 1}</p><input value="${esc(g.caption)}" data-cap="${i}" aria-label="Caption"></div>
+      <div class="ac__b"><p class="label">Photo ${i + 1}</p><input value="${esc(g.album || '')}" data-alb="${i}" list="albums" placeholder="Album, e.g. Stage" aria-label="Album"><input value="${esc(g.caption)}" data-cap="${i}" aria-label="Description"></div>
       <div class="ac__t"><button data-g="up" data-i="${i}">↑</button><button data-g="down" data-i="${i}">↓</button><label>Replace<input type="file" data-gi="${i}" accept="image/*"></label><button data-g="del" data-i="${i}">Delete</button></div></article>`).join('');
   }
   $('#slots').addEventListener('change', async e => {
@@ -177,6 +179,7 @@
     const i = e.target.dataset.gi, f = e.target.files?.[0];
     if (i != null && f) { D.media.gallery[+i].image = await uploadImage(f, D.media.gallery[+i].caption, 1800); mark('media'); renderMedia(); }
     if (e.target.dataset.cap != null) { D.media.gallery[+e.target.dataset.cap].caption = e.target.value; mark('media'); }
+    if (e.target.dataset.alb != null) { D.media.gallery[+e.target.dataset.alb].album = e.target.value.trim(); mark('media'); }
   });
   $('#gallery').addEventListener('click', e => {
     const b = e.target.closest('button[data-g]'); if (!b) return; const L = D.media.gallery, i = +b.dataset.i;
@@ -185,7 +188,7 @@
     if (b.dataset.g === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
     mark('media'); renderMedia();
   });
-  $('#galAdd').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; D.media.gallery.push({ image: await uploadImage(f, 'gallery', 1800), caption: 'New stage' }); e.target.value = ''; mark('media'); renderMedia(); });
+  $('#galAdd').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; D.media.gallery.unshift({ image: await uploadImage(f, 'gallery', 1800), album: D.media.gallery[0]?.album || 'Stage', caption: 'New decoration' }); e.target.value = ''; mark('media'); renderMedia(); });
 
   /* ---------- instagram reels ---------- */
   function renderReels() {
