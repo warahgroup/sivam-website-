@@ -3,8 +3,8 @@
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const main = $('main'), OWNER = main.dataset.owner, REPO = main.dataset.repo, B = document.documentElement.dataset.base || '';
-  const P = { services: 'src/data/services.json', media: 'src/data/media.json', ig: 'src/data/instagram.json', blog: 'src/blog', up: 'src/assets/uploads' };
-  const D = { services: null, media: null, ig: null, posts: [] };
+  const P = { services: 'src/data/services.json', media: 'src/data/media.json', ig: 'src/data/instagram.json', links: 'src/data/links.json', blog: 'src/blog', up: 'src/assets/uploads' };
+  const D = { services: null, media: null, ig: null, links: null, posts: [] };
   const dirty = new Set();            // 'services' | 'media' | 'ig' | 'post:<slug>'
   const files = new Map();            // repo path -> { content, encoding, url }
   const deletes = new Set();          // repo paths to remove
@@ -42,7 +42,7 @@
         status('Connecting…');
         const repo = await gh('');
         if (!repo.permissions?.push) throw new Error('This token cannot write to the repository.');
-        D.services = JSON.parse(await ghFile(P.services)); D.media = JSON.parse(await ghFile(P.media)); D.ig = JSON.parse(await ghFile(P.ig));
+        D.services = JSON.parse(await ghFile(P.services)); D.media = JSON.parse(await ghFile(P.media)); D.ig = JSON.parse(await ghFile(P.ig)); D.links = JSON.parse(await ghFile(P.links));
         const list = (await gh(`/contents/${P.blog}?ref=${encodeURIComponent(br.value)}`)).filter(f => f.name.endsWith('.md'));
         D.posts = await Promise.all(list.map(async f => parsePost(f.name, await ghFile(`${P.blog}/${f.name}`))));
         try { localStorage.setItem('sivam-gh-token', tok.value.trim()); localStorage.setItem('sivam-gh-branch', br.value); } catch {}
@@ -54,7 +54,7 @@
   }
   async function loadPublic(msg) {
     const get = n => fetch(`${B}/data/${n}.json`, { cache: 'no-store' }).then(r => r.json());
-    [D.services, D.media, D.ig, D.posts] = await Promise.all([get('services'), get('media'), get('instagram'), get('posts')]);
+    [D.services, D.media, D.ig, D.posts, D.links] = await Promise.all([get('services'), get('media'), get('instagram'), get('posts'), get('links')]);
     if (msg) status(msg);
   }
 
@@ -212,10 +212,37 @@
   });
   $('#reelAdd').addEventListener('click', () => { D.ig.reels.unshift({ url: `https://www.instagram.com/${D.ig.profile}/reels/`, thumb: '', views: null, caption: '' }); mark('ig'); renderReels(); });
 
-  function renderAll() { renderServices(); renderPosts(); renderMedia(); renderReels(); resetPost(); }
+  /* ---------- share page: brochure + link buttons ---------- */
+  function renderLinks() {
+    const L = D.links; if (!L) return;
+    $('#brochureNow').href = thumb(L.brochure); $('#brochureLabel').value = L.brochureLabel || '';
+    $('#links').innerHTML = (L.links || []).map((l, i) => `<article class="ac"><div class="ac__b"><p class="label">Button ${i + 1}</p>
+      <input value="${esc(l.label)}" data-lf="label" data-i="${i}" placeholder="Button text" aria-label="Button text">
+      <input value="${esc(l.url)}" data-lf="url" data-i="${i}" placeholder="https://…" aria-label="Link"></div>
+      <div class="ac__t"><button data-l="up" data-i="${i}">↑</button><button data-l="down" data-i="${i}">↓</button><button data-l="del" data-i="${i}">Delete</button></div></article>`).join('');
+  }
+  $('#links').addEventListener('change', e => { const t = e.target; if (!t.dataset.lf) return; D.links.links[+t.dataset.i][t.dataset.lf] = t.value.trim(); mark('links'); });
+  $('#links').addEventListener('click', e => {
+    const b = e.target.closest('button[data-l]'); if (!b) return; const L = D.links.links, i = +b.dataset.i;
+    if (b.dataset.l === 'del') { if (!confirm('Remove this button?')) return; L.splice(i, 1); }
+    if (b.dataset.l === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    if (b.dataset.l === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+    mark('links'); renderLinks();
+  });
+  $('#linkAdd').addEventListener('click', () => { (D.links.links ||= []).push({ label: 'New link', url: 'https://' }); mark('links'); renderLinks(); });
+  $('#brochureLabel').addEventListener('change', e => { D.links.brochureLabel = e.target.value.trim(); mark('links'); });
+  $('#brochureUp').addEventListener('change', async e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    if (f.size > 25 * 1024 * 1024) { alert('This PDF is larger than 25 MB. Please make it smaller first.'); return; }
+    const name = `${slug(f.name.replace(/\.pdf$/i, '')).slice(0, 50)}-${stamp()}.pdf`;
+    files.set(`src/assets/brochure/${name}`, { content: await readB64(f), encoding: 'base64', url: URL.createObjectURL(f) });
+    D.links.brochure = `/assets/brochure/${name}`; e.target.value = ''; mark('links'); renderLinks();
+  });
+
+  function renderAll() { renderServices(); renderPosts(); renderMedia(); renderReels(); renderLinks(); resetPost(); }
 
   /* ---------- publish: one commit ---------- */
-  const usedRefs = () => JSON.stringify([D.services, D.media, D.ig]) + D.posts.map(p => p.cover).join(' ');
+  const usedRefs = () => JSON.stringify([D.services, D.media, D.ig, D.links]) + D.posts.map(p => p.cover).join(' ');
   $('#publish').addEventListener('click', async () => {
     if (!tok.value.trim()) { status('Add your GitHub token first (Connect, at the top).', 'bad'); tok.focus(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
     const btn = $('#publish'); btn.disabled = true; btn.querySelector('span').textContent = 'Publishing…';
@@ -225,6 +252,7 @@
       if (dirty.has('services')) out.push([P.services, JSON.stringify(strip(D.services), null, 2) + '\n', 'utf-8']);
       if (dirty.has('media')) out.push([P.media, JSON.stringify(D.media, null, 2) + '\n', 'utf-8']);
       if (dirty.has('ig')) out.push([P.ig, JSON.stringify(D.ig, null, 2) + '\n', 'utf-8']);
+      if (dirty.has('links')) out.push([P.links, JSON.stringify(D.links, null, 2) + '\n', 'utf-8']);
       const refs = usedRefs();
       for (const [path, f] of files) {
         if (path.startsWith(P.up) && !refs.includes(path.slice(3))) continue; // uploaded then replaced again: skip

@@ -1,0 +1,18 @@
+{
+  "brochure": "/assets/brochure/sivam-decors-brochure.pdf",
+  "brochureLabel": "Download our decoration brochure",
+  "links": [
+    {
+      "label": "See our decoration photos",
+      "url": "/#work"
+    },
+    {
+      "label": "Wedding decoration services",
+      "url": "/wedding-decoration-services-thanjavur/"
+    },
+    {
+      "label": "Visit our website",
+      "url": "/"
+    }
+  ]
+}

@@ -68,6 +68,7 @@ body{background:var(--sandal)}body::after{display:none}
     <button class="tab" role="tab" aria-selected="false" data-tab="journal">Journal</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="media">Site images &amp; video</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="insta">Instagram reels</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="share">Share page &amp; brochure</button>
   </nav>
 
   <div class="dirty" id="dirty"><span><b id="dcount">0</b> unsaved change(s)</span><button class="btn" id="publish" type="button"><span>Publish to website</span></button></div>
@@ -137,6 +138,23 @@ body{background:var(--sandal)}body::after{display:none}
       <div class="actions" style="margin:0 0 14px;justify-content:space-between"><h2 style="margin:0">Reels on the home page</h2><button class="btn btn--ghost" type="button" id="reelAdd"><span>+ Add reel</span></button></div>
       <p class="help">Paste the reel's link from Instagram, a cover picture and the view count. <b>Automatic mode:</b> when an Instagram access token is saved in the repository's secrets as <code>INSTAGRAM_TOKEN</code>, every rebuild pulls your latest reels and their live view counts and this list is only a fallback.</p>
       <div class="cards" id="reels"></div>
+    </section>
+  </div>
+  <!-- SHARE PAGE -->
+  <div data-pane="share" hidden>
+    <section class="panel">
+      <h2>Brochure</h2>
+      <p class="help">The PDF people download from your share page (<a href="/share/" target="_blank" rel="noopener">open the share page</a>). Upload a new PDF to replace it.</p>
+      <div class="actions" style="justify-content:flex-start;gap:14px;flex-wrap:wrap">
+        <a class="btn btn--ghost" id="brochureNow" href="#" target="_blank" rel="noopener"><span>Current brochure</span></a>
+        <label class="btn" style="cursor:pointer"><span>Upload new brochure (PDF)</span><input type="file" id="brochureUp" accept="application/pdf" hidden></label>
+      </div>
+      <label style="display:block;margin-top:14px"><span class="label">Button text</span><input id="brochureLabel" style="width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:5px;font:400 15px var(--sans)"></label>
+    </section>
+    <section class="panel">
+      <div class="actions" style="margin:0 0 14px;justify-content:space-between"><h2 style="margin:0">Link buttons</h2><button class="btn btn--ghost" type="button" id="linkAdd"><span>+ Add link button</span></button></div>
+      <p class="help">These buttons show on the share page under Call, WhatsApp, Brochure and Instagram. Use any web link, for example a Google review page or a YouTube video.</p>
+      <div class="cards" id="links"></div>
     </section>
   </div>
 </main>

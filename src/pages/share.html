@@ -1,0 +1,37 @@
+<div class="card">
+  <div class="card__top">
+    <div class="card__thoranam" aria-hidden="true">{{thoranam}}</div>
+    <div class="card__video">
+      <video autoplay muted loop playsinline preload="auto" poster="{{heroPoster}}" width="576" height="1024" aria-label="Sivam Events and Decors decoration video"><source src="{{heroVideo}}" type="video/mp4"></video>
+    </div>
+    <a class="card__brand" href="/" aria-label="Sivam Events &amp; Decors website">{{logoImgRed}}<span><b>Sivam</b><small>Events &amp; Decors</small></span></a>
+    <h1 class="card__title">Wedding &amp; event decoration in Thanjavur</h1>
+    <p class="card__since">Since {{since}} · “{{quoteEn}}”</p>
+  </div>
+
+  <div class="card__actions">
+    <a class="card__btn card__btn--call" href="{{tel1}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg><span>Call {{phone1}}</span></a>
+    <a class="card__btn card__btn--wa" href="{{waLink}}" target="_blank" rel="noopener">{{waIcon}}<span>WhatsApp us</span></a>
+    <a class="card__btn card__btn--brochure" href="{{brochure}}" download>{{pdfIcon}}<span>{{brochureLabel}}</span></a>
+    <a class="card__btn card__btn--insta" href="https://www.instagram.com/{{insta}}/" target="_blank" rel="noopener">{{instaIcon}}<span>Instagram @{{insta}}</span></a>
+    {{shareLinks}}
+    <a class="card__btn card__btn--ghost" href="{{tel2}}"><span>Also call {{phone2}}</span></a>
+  </div>
+
+  <section class="card__sec">
+    <h2>Our services</h2>
+    <ul class="card__svc">{{serviceNames}}</ul>
+  </section>
+
+  <section class="card__sec">
+    <h2>Find us</h2>
+    <p class="card__addr">{{street}}, {{city}}, Tamil Nadu {{pin}}</p>
+    <iframe class="card__map" title="Map: Sivam Events and Decors, Thanjavur" src="{{mapSrc}}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <a class="card__btn card__btn--ghost" href="{{mapsUrl}}" target="_blank" rel="noopener"><span>Get directions</span></a>
+  </section>
+
+  <div class="card__foot">
+    <button class="card__share" type="button" data-share><span>Share this page</span></button>
+    <a href="/">sivam website</a>
+  </div>
+</div>

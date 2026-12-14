@@ -11,6 +11,7 @@ const site = JSON.parse(read('data/site.json'));
 const svc = JSON.parse(read('data/services.json'));
 const media = JSON.parse(read('data/media.json'));
 const ig = JSON.parse(read('data/instagram.json'));
+const links = JSON.parse(read('data/links.json'));
 // BASE_PATH lets the site live in a sub-folder (e.g. GitHub Pages project site: /sivam-website-)
 const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/$/, '');
 const BASE = (process.env.SITE_URL || site.url).replace(/\/$/, '');
@@ -26,7 +27,7 @@ const copyDir = (from, to) => {
   }
 };
 mkdirSync(join(OUT, 'assets'), { recursive: true });
-for (const d of ['img', 'fonts', 'logo', 'svg', 'video', 'uploads', 'icons']) if (existsSync(join(SRC, 'assets', d))) { mkdirSync(join(OUT, 'assets', d), { recursive: true }); copyDir(join(SRC, 'assets', d), join(OUT, 'assets', d)); }
+for (const d of ['img', 'fonts', 'logo', 'svg', 'video', 'uploads', 'icons', 'brochure']) if (existsSync(join(SRC, 'assets', d))) { mkdirSync(join(OUT, 'assets', d), { recursive: true }); copyDir(join(SRC, 'assets', d), join(OUT, 'assets', d)); }
 copyDir(join(SRC, 'static'), OUT);
 
 /* ---------- colour variants of decorative svgs (served as cacheable files) ---------- */
@@ -156,6 +157,7 @@ const rawPosts = readdirSync(join(SRC, 'blog')).filter(f => f.endsWith('.md')).m
   const meta = JSON.parse(raw.slice(0, i)); meta.md = raw.slice(i + 5).trim(); meta.slug = f.replace(/\.md$/, '');
   return meta;
 });
+const backLink = `<a class="back-link" href="/" data-back>← Back</a>`;
 const posts = rawPosts.filter(p => !p.draft).map(p => ({ ...p, body: md(p.md), url: `/journal/${p.slug}/` })).sort((a, b) => b.date.localeCompare(a.date));
 const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 const readMins = html => Math.max(2, Math.round(html.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 220));
@@ -180,8 +182,8 @@ const serviceFilters = `<div class="chips" role="tablist" aria-label="Filter ser
 /* ---------- schema.org ---------- */
 const business = {
   '@context': 'https://schema.org', '@type': ['LocalBusiness', 'EventPlanner'], '@id': BASE + '/#business',
-  name: site.name, alternateName: ['Sivam Decoration Thanjavur', 'Sivam Deco', site.tamilName], description: 'Wedding stage decoration, reception decor, event planning and catering in Thanjavur since 1998.',
-  url: BASE + '/', telephone: site.phones[0].replace(/\s/g, ''), email: site.email, foundingDate: String(site.since),
+  name: site.name, alternateName: ['Sivam Decoration Thanjavur', 'Sivam Deco', 'Sivam Decors Thanjavur', site.tamilName, 'சிவம் டெக்கர்ஸ் தஞ்சாவூர்'], description: 'Best wedding decoration in Thanjavur since 1998: wedding stage, manavarai, entrance, flower, church, car and birthday decoration, event planning and catering.',
+  url: BASE + '/', telephone: site.phones[0].replace(/\s/g, ''), contactPoint: site.phones.map(p => ({ '@type': 'ContactPoint', telephone: p.replace(/\s/g, ''), contactType: 'customer service', areaServed: 'IN', availableLanguage: ['Tamil', 'English'] })), email: site.email, foundingDate: String(site.since),
   image: BASE + '/assets/img/golden-pillar-lotus-wedding-stage-1200.jpg', logo: BASE + '/assets/icons/icon-512.png', priceRange: '₹₹',
   address: { '@type': 'PostalAddress', streetAddress: site.address.street, addressLocality: site.address.city, addressRegion: site.address.region, postalCode: site.address.postalCode, addressCountry: site.address.country },
   ...(site.geo ? { geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng } } : {}),
@@ -197,7 +199,7 @@ const css = read('assets/css/site.css');
 const minCss = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{};:,>])\s*/g, '$1').replace(/;}/g, '}').trim();
 const partial = n => read(`partials/${n}.html`);
 const ctx = {
-  phone1: site.phones[0], phone2: site.phones[1], tel1: tel(site.phones[0]), tel2: tel(site.phones[1]), email: site.email, insta: site.instagram,
+  phone1: site.phones[0], phone2: site.phones[1], phone1Short: site.phones[0].replace(/^\+91\s*/, ''), tel1: tel(site.phones[0]), tel2: tel(site.phones[1]), email: site.email, insta: site.instagram,
   street: site.address.street, city: site.address.city, pin: site.address.postalCode, whatsapp: site.whatsapp, year: new Date().getFullYear(),
   since: site.since, years: new Date().getFullYear() - site.since, tamilName: site.tamilName, quoteEn: esc(site.quote.en), kuralTa: esc(site.kural.ta).replace(/\n/g, '<br>'), kuralEn: esc(site.kural.en), kuralRef: esc(site.kural.ref),
   gopuramSil: gopuramSil(), archFrame: archFrame(),
@@ -241,6 +243,8 @@ const pageCtx = {
   picServicesHero: pic(media.servicesHero, 'Green floral wedding stage decoration in a Thanjavur mahal', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
   picJournalHero: pic(media.journalHero, 'Ivory floral arch reception stage', { eager: true, sizes: '100vw', cls: 'page-hero__img' }),
   picBook: pic(media.book, 'Rose wall reception stage with gold jaali panels', { sizes: '(min-width: 900px) 40vw, 100vw' }),
+  mapsUrl: site.mapsUrl || '',
+  backLink, mapSrc: 'https://maps.google.com/maps?q=' + encodeURIComponent(`${site.address.street}, ${site.address.city} ${site.address.postalCode}`) + '&z=15&output=embed',
   gallery, faqHtml, ribbon, work, workFilters, photoCount: media.gallery.length,
   serviceTiles: svc.services.filter(s => s.image).map(serviceTile).join(''),
   servicesPreview: svc.services.slice(0, 6).map(serviceCard).join(''),
@@ -250,13 +254,13 @@ const pageCtx = {
   marquee: svc.categories.concat(['Theme Decor', 'Pandhal', 'Valaikaapu', 'Reception']).map(c => `<span>${esc(c)}</span><i aria-hidden="true">✦</i>`).join(''),
 };
 
-page({ path: '/', title: 'Sivam Events & Decors | Best Wedding Stage Decoration in Thanjavur since 1998',
-  description: 'Wedding stage decoration, reception decor, mandap, flower decoration and catering in Thanjavur. Sivam Events & Decors has dressed Thanjavur mahals since 1998. Call 98942 22958.',
+page({ path: '/', title: 'Best Wedding Decoration in Thanjavur | Sivam Events & Decors, since 1998',
+  description: 'Best wedding decoration in Thanjavur since 1998: wedding stage, manavarai, entrance, flower, church, car and birthday decoration, plus catering. WhatsApp or call 98942 22958.',
   body: fill(read('pages/home.html'), pageCtx), schema: [ld(business), faqLd, ld({ '@context': 'https://schema.org', '@type': 'WebSite', url: BASE + '/', name: site.name, inLanguage: 'en-IN' })], bodyClass: 'is-home' });
 
-page({ path: '/services/', title: 'Wedding & Event Decoration Services in Thanjavur | Sivam Events & Decors',
+page({ path: '/wedding-decoration-services-thanjavur/', title: 'Wedding Decoration Services in Thanjavur: Stage, Manavarai, Entrance | Sivam',
   description: 'Wedding stages, reception backdrops, welcome entrances, car decoration, garlands, catering and full event planning in Thanjavur and nearby towns.',
-  body: fill(read('pages/services.html'), pageCtx), schema: [ld(business), crumbs([['Home', '/'], ['Services', '/services/']])] });
+  body: fill(read('pages/services.html'), pageCtx), schema: [ld(business), crumbs([['Home', '/'], ['Services', '/wedding-decoration-services-thanjavur/']])] });
 
 page({ path: '/journal/', title: 'Journal: Thanjavur Wedding Decoration Ideas & Guides | Sivam',
   description: 'Ideas, checklists and local guides for weddings and functions in Thanjavur: stage decoration, mahal planning, traditions and more.',
@@ -273,6 +277,21 @@ for (const p of posts) {
     ogImage: p.cover.startsWith('img:') ? `/assets/img/${p.cover.slice(4)}-1200.jpg` : p.cover, schema: [ld(art), crumbs([['Home', '/'], ['Journal', '/journal/'], [p.title, p.url]])], bodyClass: 'is-post' });
 }
 
+write('services/index.html', withBase(`<!DOCTYPE html><html lang="en-IN"><head><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}/wedding-decoration-services-thanjavur/"><meta http-equiv="refresh" content="0; url=/wedding-decoration-services-thanjavur/"></head><body><a href="/wedding-decoration-services-thanjavur/">Wedding decoration services in Thanjavur</a></body></html>`));
+
+const ICON = {
+  pdf: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5M12 11v6m-3-3 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  insta: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>',
+  link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+};
+const extLink = u => /^https?:/.test(u) && !u.startsWith(BASE);
+page({ path: '/share/', title: 'Sivam Events & Decors, Thanjavur | Call, WhatsApp, brochure',
+  description: 'Wedding and event decoration in Thanjavur since 1998. Call 98942 22958, WhatsApp us, download our decoration brochure, see our Instagram and find us on the map.',
+  body: fill(read('pages/share.html'), { ...pageCtx, brochure: esc(links.brochure), brochureLabel: esc(links.brochureLabel || 'Download our brochure'), pdfIcon: ICON.pdf, instaIcon: ICON.insta,
+    shareLinks: (links.links || []).filter(l => l.label && l.url).map(l => `<a class="card__btn" href="${esc(l.url)}"${extLink(l.url) ? ' target="_blank" rel="noopener"' : ''}>${ICON.link}<span>${esc(l.label)}</span></a>`).join('\n    '),
+    serviceNames: svc.services.map(x => `<li>${esc(x.title)}</li>`).join('') }),
+  schema: [ld(business)], ogImage: '/assets/video/sivam-decors-showreel-poster.webp', bodyClass: 'is-share' });
+
 page({ path: '/404.html', title: 'Page not found | Sivam Events & Decors', description: 'This page could not be found.', body: fill(read('pages/404.html'), pageCtx), noindex: true, bodyClass: 'is-post' });
 
 /* ---------- admin (not indexed, standalone) ---------- */
@@ -282,10 +301,11 @@ write('data/instagram.json', JSON.stringify(ig, null, 2));
 write('data/posts.json', JSON.stringify(rawPosts.map(({ md, ...m }) => ({ ...m, md }))));
 copyFileSync(join(SRC, 'admin/admin.js'), join(OUT, 'admin/admin.js'));
 write('data/services.json', JSON.stringify(svc, null, 2));
+write('data/links.json', JSON.stringify(links, null, 2));
 
 /* ---------- js, sitemap, robots ---------- */
 write('assets/js/main.js', read('assets/js/main.js').replace('__FORM_ENDPOINT__', site.formEndpoint));
-const urls = [['/', '1.0', 'weekly'], ['/services/', '0.9', 'weekly'], ['/journal/', '0.7', 'weekly'], ...posts.map(p => [p.url, '0.6', 'monthly', p.updated || p.date])];
+const urls = [['/', '1.0', 'weekly'], ['/wedding-decoration-services-thanjavur/', '0.9', 'weekly'], ['/journal/', '0.7', 'weekly'], ...posts.map(p => [p.url, '0.6', 'monthly', p.updated || p.date])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(([u, pr, cf, lm]) => `<url><loc>${BASE}${u}</loc><lastmod>${lm || today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('')}</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`Built ${posts.length} posts, ${svc.services.length} services → dist/ (base ${BASE})`);

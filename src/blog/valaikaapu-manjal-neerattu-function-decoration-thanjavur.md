@@ -31,4 +31,4 @@ For a 60th wedding anniversary, families often want a full traditional setting w
 - **At home:** we dress the entrance, a living-room backdrop and the courtyard, and we work around the family's space.
 - **In a hall:** you get room for a proper stage, a dining area and a selfie corner.
 
-Whatever the function, tell us the occasion, the venue and the number of guests. [See our services](/services/) or book a meet.
+Whatever the function, tell us the occasion, the venue and the number of guests. [See our services](/wedding-decoration-services-thanjavur/) or book a meet.

@@ -40,4 +40,4 @@ A heritage stage does not have to look old. Teal and gold, ivory and brass, or d
 - Ask for fresh jasmine for the muhurtham backdrop; artificial is fine for side panels.
 - Plan the stage and the reception backdrop together so the change-over between functions is quick.
 
-Want a stage that feels like Thanjavur? [Browse our services](/services/) or book a meet and bring your ideas.
+Want a stage that feels like Thanjavur? [Browse our services](/wedding-decoration-services-thanjavur/) or book a meet and bring your ideas.

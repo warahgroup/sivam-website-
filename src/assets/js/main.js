@@ -14,15 +14,31 @@
     lastY = y;
   };
 
+  /* ---------- phone back button: closes the open menu / photo / form instead of leaving the site ---------- */
+  let ovClose = null;
+  const ovOpen = fn => { if (ovClose) return; ovClose = fn; history.pushState({ sivamOverlay: 1 }, ''); };
+  const ovDone = () => { if (!ovClose) return; ovClose = null; if (history.state?.sivamOverlay) history.back(); };
+  const ovForget = () => { ovClose = null; if (history.state?.sivamOverlay) history.replaceState(null, ''); };
+  addEventListener('popstate', () => { if (ovClose) { const f = ovClose; ovClose = null; f(); } });
+  // visible "Back" links: go back if the visitor came from this site, otherwise to the link's page
+  d.addEventListener('click', e => {
+    const a = e.target.closest('[data-back]'); if (!a) return;
+    let same = false; try { same = new URL(d.referrer).origin === location.origin; } catch {}
+    if (same && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+
   /* ---------- mobile menu ---------- */
   const menuBtn = $('[data-menu]'), mnav = $('#mnav');
-  menuBtn?.addEventListener('click', () => {
-    const open = menuBtn.getAttribute('aria-expanded') !== 'true';
+  const setMenu = open => {
     menuBtn.setAttribute('aria-expanded', open); d.body.classList.toggle('menu-open', open);
     if (open) { mnav.hidden = false; requestAnimationFrame(() => mnav.classList.add('is-open')); }
     else { mnav.classList.remove('is-open'); setTimeout(() => { mnav.hidden = true; }, 700); }
+  };
+  menuBtn?.addEventListener('click', () => {
+    const open = menuBtn.getAttribute('aria-expanded') !== 'true';
+    setMenu(open); if (open) ovOpen(() => setMenu(false)); else ovDone();
   });
-  $$('#mnav a').forEach(a => a.addEventListener('click', () => menuBtn.click()));
+  $$('#mnav a').forEach(a => a.addEventListener('click', () => { ovForget(); setMenu(false); }));
   const here = location.pathname; $$('.nav a').forEach(a => { if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page'); });
 
   /* ---------- reveal on view ---------- */
@@ -132,24 +148,32 @@
     lbI = (i + items.length) % items.length; const b = items[lbI], img = $('img', b);
     $('img', lb).src = b.dataset.full; $('img', lb).alt = img.alt; $('.lb__cap', lb).textContent = `${lbI + 1} / ${items.length} · ${img.alt.replace(/, decoration by.*$/, '')}`;
   };
-  const lbClose = () => { lb.hidden = true; d.body.style.overflow = ''; lb._from?.focus(); };
+  const lbHide = () => { lb.hidden = true; d.body.style.overflow = ''; lb._from?.focus(); };
+  const lbClose = () => { lbHide(); ovDone(); };
   d.addEventListener('click', e => {
     const b = e.target.closest('[data-full]'); if (!b) return;
     if (!lb) {
       lb = d.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Photo viewer');
-      lb.innerHTML = '<button class="lb__x" type="button" aria-label="Close">×</button><button class="lb__nav lb__prev" type="button" aria-label="Previous photo">‹</button><figure><img alt=""><figcaption class="lb__cap"></figcaption></figure><button class="lb__nav lb__next" type="button" aria-label="Next photo">›</button>';
+      lb.innerHTML = '<button class="lb__back" type="button">← Back</button><button class="lb__x" type="button" aria-label="Close">×</button><button class="lb__nav lb__prev" type="button" aria-label="Previous photo">‹</button><figure><img alt=""><figcaption class="lb__cap"></figcaption></figure><button class="lb__nav lb__next" type="button" aria-label="Next photo">›</button>';
       d.body.append(lb);
       lb.addEventListener('click', ev => {
         if (ev.target.closest('.lb__prev')) lbShow(lbI - 1); else if (ev.target.closest('.lb__next')) lbShow(lbI + 1);
-        else if (ev.target.closest('.lb__x') || ev.target === lb || ev.target.tagName === 'FIGURE') lbClose();
+        else if (ev.target.closest('.lb__x,.lb__back') || ev.target === lb || ev.target.tagName === 'FIGURE') lbClose();
       });
       let x0 = null;
       lb.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX; }, { passive: true });
       lb.addEventListener('touchend', ev => { if (x0 == null) return; const dx = ev.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) lbShow(lbI + (dx < 0 ? 1 : -1)); x0 = null; });
       d.addEventListener('keydown', ev => { if (lb.hidden) return; if (ev.key === 'Escape') lbClose(); if (ev.key === 'ArrowRight') lbShow(lbI + 1); if (ev.key === 'ArrowLeft') lbShow(lbI - 1); });
     }
-    lb._from = b; lb.hidden = false; d.body.style.overflow = 'hidden'; lbShow(lbItems().indexOf(b)); $('.lb__x', lb).focus();
+    lb._from = b; lb.hidden = false; d.body.style.overflow = 'hidden'; lbShow(lbItems().indexOf(b)); $('.lb__x', lb).focus(); ovOpen(lbHide);
   });
+
+  /* ---------- share card: native share sheet, or copy the link ---------- */
+  $$('[data-share]').forEach(b => b.addEventListener('click', async () => {
+    const data = { title: d.title, text: 'Sivam Events & Decors, Thanjavur', url: location.href.split('#')[0] };
+    try { if (navigator.share) { await navigator.share(data); return; } await navigator.clipboard.writeText(data.url); b.querySelector('span').textContent = 'Link copied'; }
+    catch { /* closed the share sheet */ }
+  }));
 
   /* ---------- service filters ---------- */
   $$('.chip[data-filter]').forEach(ch => ch.addEventListener('click', () => {
@@ -165,9 +189,10 @@
     lastFocus = d.activeElement; modal.hidden = false; form.interest.value = interest || '';
     wrap.hidden = false; done.hidden = true;
     requestAnimationFrame(() => modal.classList.add('is-open'));
-    d.body.style.overflow = 'hidden'; setTimeout(() => form.name.focus(), 250);
+    d.body.style.overflow = 'hidden'; setTimeout(() => form.name.focus(), 250); ovOpen(hideModal);
   };
-  const close = () => { modal.classList.remove('is-open'); d.body.style.overflow = ''; setTimeout(() => { modal.hidden = true; lastFocus?.focus(); }, 400); };
+  const hideModal = () => { modal.classList.remove('is-open'); d.body.style.overflow = ''; setTimeout(() => { modal.hidden = true; lastFocus?.focus(); }, 400); };
+  const close = () => { hideModal(); ovDone(); };
   d.addEventListener('click', e => {
     const t = e.target.closest('[data-book]'); if (t) { e.preventDefault(); open(t.dataset.book); }
     if (e.target.closest('[data-close]')) close();
