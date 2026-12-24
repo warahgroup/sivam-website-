@@ -46,6 +46,19 @@ body{background:var(--sandal)}body::after{display:none}
 .prow h3{font:400 17px/1.25 var(--serif-t);margin:0 0 4px}.prow p{font-size:13px;color:var(--ink-2);margin:0}
 .prow .actions{margin:0}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}
+#b_edit{scroll-margin-top:140px}
+.bsec{border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px;margin-top:14px}
+.bsec input,.bsec textarea{padding:9px 10px;border:1px solid var(--line);border-radius:5px;font:400 15px/1.45 var(--sans);background:#fff;color:var(--ink);width:100%}
+.bsec__h,.badd{display:flex;gap:10px;align-items:center;margin-bottom:10px}.bsec__h>input{font-weight:600}.bsec__h button{font-size:13px;white-space:nowrap}
+.bsec input[type=checkbox]{width:auto}.bsec__h .chk{white-space:nowrap}
+.bitem{display:grid;grid-template-columns:22px 1fr 150px auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.bitem>b{padding-top:10px;text-align:center}.bitem textarea{resize:none;overflow:hidden}.bitem input{text-align:right;font-weight:600}
+.bitem .is-open{background:#fff4d6}.bitem__b button{width:36px;height:42px;font-size:16px}.bitem__b button:disabled{opacity:.25}
+.badd{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.btotal{text-align:right;font-weight:700;margin:12px 0 0}
+.brow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.brow h3{font:400 17px/1.25 var(--serif-t);margin:0 0 4px}.brow p{font-size:13px;color:var(--ink-2);margin:0}.brow .actions{margin:0}
+@media(max-width:640px){.panel{padding:16px}.bitem{grid-template-columns:20px 1fr auto}.bitem textarea{grid-column:2/-1}.bitem input{grid-column:2}.bsec__h{flex-wrap:wrap}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -69,6 +82,7 @@ body{background:var(--sandal)}body::after{display:none}
     <button class="tab" role="tab" aria-selected="false" data-tab="media">Site images &amp; video</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="insta">Instagram reels</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="share">Share page &amp; brochure</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="bills">Bills</button>
   </nav>
 
   <div class="dirty" id="dirty"><span><b id="dcount">0</b> unsaved change(s)</span><button class="btn" id="publish" type="button"><span>Publish to website</span></button></div>
@@ -157,7 +171,65 @@ body{background:var(--sandal)}body::after{display:none}
       <div class="cards" id="links"></div>
     </section>
   </div>
+  <!-- BILLS (private: never published to the website) -->
+  <div data-pane="bills" hidden>
+    <section class="panel">
+      <h2>Make a bill</h2>
+      <p class="help">Write it roughly, one item on each line with the price. Spelling does not matter.</p>
+      <div class="f"><label for="b_rough">Rough note</label><textarea id="b_rough" style="min-height:220px" placeholder="to: customer name
+
+1. stage decoration original flower artificial flower sofa mat lighting - 60k
+2. entrance arch 5 layer - 30k
+3. name board - free
+4. transport - 10k
+
+note: price negotiable"></textarea></div>
+      <div class="actions"><button class="btn" id="b_make" type="button"><span>Make bill</span></button><button class="btn btn--ghost" id="b_blank" type="button"><span>Empty bill</span></button><span class="status" id="b_mstatus" role="status"></span></div>
+    </section>
+    <section class="panel" id="b_edit" hidden>
+      <h2>Check and change</h2>
+      <div class="row">
+        <div class="f"><label for="b_to">To</label><input id="b_to"></div>
+        <div class="f"><label for="b_type">Type</label><select id="b_type"><option value="quotation">Quotation bill</option><option value="cash">Cash bill</option></select></div>
+        <div class="f"><label for="b_no">Bill no.</label><input id="b_no"></div>
+        <div class="f"><label for="b_date">Date</label><input id="b_date" type="date" required></div>
+      </div>
+      <details style="margin-top:14px"><summary class="help" style="cursor:pointer">Business name, proprietor and phone</summary>
+        <div class="row" style="margin-top:12px">
+          <div class="f"><label for="b_heading">Business name</label><input id="b_heading" list="b_headings"><datalist id="b_headings"></datalist></div>
+          <div class="f"><label for="b_owner">Proprietor</label><input id="b_owner"></div>
+          <div class="f"><label for="b_cell">Cell</label><input id="b_cell"></div>
+        </div>
+        <div class="actions"><img id="b_sealNow" alt="Signature or seal" style="height:56px" hidden><label class="btn btn--ghost" style="cursor:pointer"><span>Add signature or seal photo</span><input type="file" id="b_seal" accept="image/*" hidden></label><button class="btn btn--ghost" id="b_sealDel" type="button" hidden><span>Remove it</span></button></div></details>
+      <div id="b_sections"></div>
+      <div class="actions"><button class="btn btn--ghost" id="b_addsec" type="button"><span>+ Another table</span></button>
+        <label class="chk"><input type="checkbox" id="b_total"> Show total</label><label class="chk"><input type="checkbox" id="b_words"> Amount in words</label></div>
+      <div class="f" style="margin-top:16px"><label for="b_notes">Important notes (one on each line)</label><textarea id="b_notes"></textarea></div>
+      <div class="actions"><button class="btn btn--ghost" type="button" data-note="negotiable"><span>+ Price negotiable</span></button><button class="btn btn--ghost" type="button" data-note="select"><span>+ Select design</span></button><button class="btn btn--ghost" type="button" data-note="complimentary"><span>+ Free extras</span></button><button class="btn btn--ghost" type="button" data-note="transport"><span>+ Free transport</span></button></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0 0">
+      <div class="actions"><button class="btn" id="b_share" type="button"><span>Share PDF</span></button><button class="btn" id="b_pdf" type="button"><span>Download PDF</span></button><button class="btn btn--ghost" id="b_word" type="button"><span>Word file</span></button><button class="btn btn--ghost" id="b_save" type="button"><span>Save</span></button><button class="btn btn--ghost" id="b_copy" type="button"><span>Copy text</span></button></div>
+      <p class="status" id="b_status" role="status" style="margin-top:12px"></p>
+    </section>
+    <section class="panel">
+      <h2>Saved bills</h2>
+      <div class="actions" style="margin:0 0 12px"><button class="btn btn--ghost" id="b_sync" type="button" hidden><span>Sync with Drive</span></button><p class="status" id="b_where" style="margin:0"></p></div>
+      <div class="f"><label for="b_search">Search</label><input id="b_search" type="search" placeholder="Name, bill number or date"></div>
+      <div class="plist" id="b_list" style="margin-top:14px"></div>
+    </section>
+    <section class="panel">
+      <details><summary style="cursor:pointer"><b>Google setup</b> <span class="status" id="b_setupNow"></span></summary>
+        <p class="help" style="margin-top:12px">Both are kept in this browser only, never on the website. Bills are saved in your own Drive, in the folder <b>Sivam Bills</b>; this page can only see files it made there. Gemini gets the item and note wording, never the customer name, phone, date or prices.</p>
+        <div class="row" style="margin-top:12px">
+          <div class="f"><label for="b_client">Google Drive Client ID</label><input id="b_client" autocomplete="off" placeholder="….apps.googleusercontent.com"></div>
+          <div class="f"><label for="b_gemini">Gemini API key</label><input id="b_gemini" type="password" autocomplete="off"></div>
+        </div>
+        <div class="actions"><button class="btn" id="b_setupSave" type="button"><span>Save setup</span></button><span class="status" id="b_setupStatus" role="status"></span></div>
+        <p class="help" style="margin-top:12px">Gemini key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Drive Client ID, one time: in <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a> make a project, enable the Google Drive API, open Google Auth Platform and choose External, press Publish app, then Clients → Create client → Web application with <code id="b_origin"></code> as the authorised JavaScript origin.</p>
+      </details>
+    </section>
+  </div>
 </main>
 <script src="/admin/admin.js" defer></script>
+<script src="/admin/bills.js" type="module"></script>
 </body>
 </html>

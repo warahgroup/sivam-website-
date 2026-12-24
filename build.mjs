@@ -1,6 +1,6 @@
 // Sivam Events & Decors — zero-dependency static site build.
 // Usage: node build.mjs   → writes ./dist
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -299,7 +299,7 @@ write('admin/index.html', withBase(fill(read('admin/index.html'), { css: minCss,
 write('data/media.json', JSON.stringify(media, null, 2));
 write('data/instagram.json', JSON.stringify(ig, null, 2));
 write('data/posts.json', JSON.stringify(rawPosts.map(({ md, ...m }) => ({ ...m, md }))));
-copyFileSync(join(SRC, 'admin/admin.js'), join(OUT, 'admin/admin.js'));
+for (const f of ['admin.js', 'bills.js', 'bill-text.js', 'bill-docx.js', 'bill-drive.js', 'bill-github.js', 'bill-ai.js', 'bill-logo.png', 'vendor']) cpSync(join(SRC, 'admin', f), join(OUT, 'admin', f), { recursive: true });
 write('data/services.json', JSON.stringify(svc, null, 2));
 write('data/links.json', JSON.stringify(links, null, 2));
 
