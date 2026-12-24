@@ -63,7 +63,7 @@ body{background:var(--sandal)}body::after{display:none}
 </style>
 </head>
 <body>
-<main class="adm" data-owner="{{owner}}" data-repo="{{repo}}" data-branch="{{branch}}">
+<main class="adm" data-owner="{{owner}}" data-repo="{{repo}}" data-branch="{{branch}}" data-supabase-url="{{supabaseUrl}}" data-supabase-key="{{supabaseKey}}">
   <div class="adm-top"><h1>Website admin</h1><a href="/" target="_blank" rel="noopener">View website →</a></div>
 
   <section class="panel" id="connect">
@@ -173,6 +173,17 @@ body{background:var(--sandal)}body::after{display:none}
   </div>
   <!-- BILLS (private: never published to the website) -->
   <div data-pane="bills" hidden>
+    <section class="panel" id="b_login" hidden>
+      <h2>Sign in to your bills</h2>
+      <form id="b_loginForm">
+        <div class="row">
+          <div class="f"><label for="b_email">Email</label><input id="b_email" type="email" autocomplete="username" required></div>
+          <div class="f"><label for="b_pass">Password</label><input id="b_pass" type="password" autocomplete="current-password" required></div>
+        </div>
+        <div class="actions"><button class="btn" type="submit"><span>Sign in</span></button><span class="status" id="b_loginStatus" role="status"></span></div>
+      </form>
+    </section>
+    <div id="b_app">
     <section class="panel">
       <h2>Make a bill</h2>
       <p class="help">Write it roughly, one item on each line with the price. Spelling does not matter.</p>
@@ -212,19 +223,21 @@ note: price negotiable"></textarea></div>
     </section>
     <section class="panel">
       <h2>Saved bills</h2>
-      <div class="actions" style="margin:0 0 12px"><button class="btn btn--ghost" id="b_sync" type="button" hidden><span>Sync with Drive</span></button><p class="status" id="b_where" style="margin:0"></p></div>
+      <p class="status" id="b_where" style="margin-bottom:12px"></p>
       <div class="f"><label for="b_search">Search</label><input id="b_search" type="search" placeholder="Name, bill number or date"></div>
       <div class="plist" id="b_list" style="margin-top:14px"></div>
     </section>
-    <section class="panel">
-      <details><summary style="cursor:pointer"><b>Google setup</b> <span class="status" id="b_setupNow"></span></summary>
-        <p class="help" style="margin-top:12px">Both are kept in this browser only, never on the website. Bills are saved in your own Drive, in the folder <b>Sivam Bills</b>; this page can only see files it made there. Gemini gets the item and note wording, never the customer name, phone, date or prices.</p>
+    <p class="help" id="b_who" style="margin-bottom:22px" hidden>Signed in as <b id="b_email_now"></b>. <button type="button" id="b_out" style="text-decoration:underline">Sign out of this device</button></p>
+    </div>
+    <section class="panel" id="b_setup">
+      <details><summary style="cursor:pointer"><b>Setup</b> <span class="status" id="b_setupNow"></span></summary>
+        <p class="help" style="margin-top:12px">Bills are kept in your own Supabase, and open only with your email and password. Gemini gets the item and note wording, never the prices or the customer name in “To”.</p>
         <div class="row" style="margin-top:12px">
-          <div class="f"><label for="b_client">Google Drive Client ID</label><input id="b_client" autocomplete="off" placeholder="….apps.googleusercontent.com"></div>
+          <div class="f"><label for="b_url">Supabase project URL</label><input id="b_url" autocomplete="off" placeholder="https://….supabase.co"></div>
+          <div class="f"><label for="b_key">Supabase publishable key</label><input id="b_key" autocomplete="off" placeholder="sb_publishable_…"></div>
           <div class="f"><label for="b_gemini">Gemini API key</label><input id="b_gemini" type="password" autocomplete="off"></div>
         </div>
         <div class="actions"><button class="btn" id="b_setupSave" type="button"><span>Save setup</span></button><span class="status" id="b_setupStatus" role="status"></span></div>
-        <p class="help" style="margin-top:12px">Gemini key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Drive Client ID, one time: in <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a> make a project, enable the Google Drive API, open Google Auth Platform and choose External, press Publish app, then Clients → Create client → Web application with <code id="b_origin"></code> as the authorised JavaScript origin.</p>
       </details>
     </section>
   </div>

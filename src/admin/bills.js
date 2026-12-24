@@ -1,9 +1,7 @@
 /* Bills tab of the admin: rough note -> editable bill -> PDF, with every bill saved.
    Bills hold customer names and prices, so they never go into the (public) website repository:
-   they stay in this browser and in a private store, either a private GitHub repository (bill-github.js)
-   or the owner's Google Drive (bill-drive.js). */
-import * as drive from './bill-drive.js';
-import * as github from './bill-github.js';
+   they stay in this browser and in the owner's Supabase project, behind a sign-in (bill-supabase.js). */
+import * as db from './bill-supabase.js';
 import { checkKey, rewrite } from './bill-ai.js';
 import { makeDocx } from './bill-docx.js';
 import { NOTES, UNPRICED, amountInWords, formatINR, makeItem, parseBill, parsePrice, sectionTotal } from './bill-text.js';
@@ -21,42 +19,40 @@ const today = () => new Date().toLocaleDateString('en-CA');
 const showDate = iso => iso.split('-').reverse().join('-');
 const typeName = b => (b.type === 'cash' ? 'CASH BILL' : 'QUOTATION BILL');
 
-let setup = store.get(SETUP, {}); // { clientId, geminiKey, model }, in this browser only
+let setup = store.get(SETUP, {}); // { url, key, model }, in this browser only
 
 /* ---------- saved bills ---------- */
 let all = store.get(KEY, []); // also holds { id, deleted } markers, so a delete reaches other devices, and one SETTINGS record
 const SETTINGS = 'settings';
 const saved = () => all.filter(b => !b.deleted && b.id !== SETTINGS);
-const seal = () => all.find(b => b.id === SETTINGS)?.seal || null; // { data, w, h }: signature or seal picture
+const settings = () => all.find(b => b.id === SETTINGS) || {}; // { seal: { data, w, h }, geminiKey }: follows the owner to every device they sign in on
+const seal = () => settings().seal || null;
 const nextNo = () => String(Math.max(FIRST_NO - 1, ...saved().map(b => parseInt(b.no, 10) || 0)) + 1);
 const merge = (a, b) => {
   const m = new Map(a.map(x => [x.id, x]));
-  for (const x of b) if (!m.has(x.id) || m.get(x.id).updatedAt < x.updatedAt) m.set(x.id, x);
+  for (const x of b) {
+    const y = m.get(x.id);
+    if (!y || y.updatedAt < x.updatedAt) m.set(x.id, x.id === SETTINGS ? { ...y, ...x } : x); // a new Gemini key must not drop the saved signature
+  }
   return [...m.values()];
 };
-function keep(b) { all = merge(store.get(KEY, []), [b]); store.set(KEY, all); renderSaved(); signIn().then(sync, e => where(`Saved on this device. Google Drive: ${e.message}`, 'bad')); }
+function keep(b) { all = merge(store.get(KEY, []), [b]); store.set(KEY, all); renderSaved(); sync(); }
 
 const where = (m, cls = '') => { $('#b_where').textContent = m; $('#b_where').className = 'status ' + cls; };
 async function syncOnce() {
-  const combine = remote => {
-    all = merge(remote, store.get(KEY, [])); store.set(KEY, all); renderSaved();
-    const key = l => l.map(b => `${b.id}:${b.updatedAt}`).sort().join();
-    return key(all) === key(remote) ? null : all;
-  };
-  if (!setup.clientId) {
-    const token = $('#tok').value.trim();
-    const kept = token && await github.syncRecords({ owner: $('main').dataset.owner, token, merge: combine });
-    return kept ? where('Saved privately. The same bills show on every device you connect.', 'ok') : where(token ? 'Saved on this device only. The private bills store is not connected yet.' : 'Saved on this device only. Connect with your GitHub token at the top to keep them safe.');
-  }
-  if (!drive.connected()) return where('Saved on this device. Press “Sync with Drive” to copy them to Google Drive.');
-  where('Saving to Google Drive…');
-  await drive.syncRecords(combine);
-  const failed = await drive.syncPDFs(saved(), async b => new File([await makePDF(b)], fileName(b, '.pdf'), { type: 'application/pdf' }));
-  where(`Saved in your Google Drive, folder “Sivam Bills”.${failed.length ? ` No PDF for bill ${failed.join(', ')}: open it and check for Tamil letters.` : ''}`, 'ok');
+  if (!db.configured()) return where('Saved on this device only. Finish “Setup” below to keep them safe.');
+  if (!db.signedIn()) return gate();
+  try {
+    await db.syncRecords(remote => {
+      all = merge(remote, store.get(KEY, [])); store.set(KEY, all); renderSaved(); showSetup();
+      const known = new Map(remote.map(b => [b.id, b.updatedAt]));
+      return all.filter(b => known.get(b.id) !== b.updatedAt);
+    });
+    where('Saved in your private Supabase.', 'ok');
+  } finally { gate(); }
 }
 let queue = Promise.resolve();
-const signIn = () => (setup.clientId && !drive.connected() ? drive.connect() : Promise.resolve()); // from a tap only
-const sync = () => (queue = queue.then(syncOnce).catch(e => where(`Saved on this device. ${setup.clientId ? 'Google Drive' : 'Private store'}: ${e.message}`, 'bad')));
+const sync = () => (queue = queue.then(syncOnce).catch(e => where(`Saved on this device, not in Supabase yet: ${e.message}.`, 'bad')));
 
 /* ---------- the bill being edited ---------- */
 let bill = null;
@@ -106,11 +102,11 @@ $('#b_make').addEventListener('click', async () => {
   let hint = '';
   btn.disabled = true;
   try {
-    if (drive.connected() || !setup.clientId) await Promise.race([sync(), new Promise(r => setTimeout(r, 4000))]); // see numbers used on other devices first
-    if (setup.geminiKey) {
+    if (db.signedIn()) await Promise.race([sync(), new Promise(r => setTimeout(r, 4000))]); // see numbers used on other devices first
+    if (settings().geminiKey) {
       say2('Writing the bill…', '');
       try {
-        const r = await rewrite({ key: setup.geminiKey, model: setup.model, items: items.map(i => i.raw), notes: notes.map(n => n.raw), customer: p.to, cash: p.type === 'cash' });
+        const r = await rewrite({ key: settings().geminiKey, model: setup.model, items: items.map(i => i.raw), notes: notes.map(n => n.raw), customer: p.to, cash: p.type === 'cash' });
         items.forEach((it, i) => { it.text = r.items[i] || it.text; }); notes.forEach((n, i) => { n.text = r.notes[i] || n.text; });
         if (r.model !== setup.model) { setup.model = r.model; store.set(SETUP, setup); showSetup(); }
       } catch (e) { hint = `${e.message} The built-in wording was used.`; }
@@ -295,10 +291,10 @@ $('#b_seal').addEventListener('change', async e => {
   try {
     const bmp = await createImageBitmap(f), k = Math.min(1, 500 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
     const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); c.getContext('2d').drawImage(bmp, 0, 0, w, h);
-    keep({ id: SETTINGS, seal: { data: c.toDataURL('image/png'), w, h }, updatedAt: Date.now() });
+    keep({ ...settings(), id: SETTINGS, seal: { data: c.toDataURL('image/png'), w, h }, updatedAt: Date.now() });
   } catch { say('That picture could not be opened. Use a JPG or PNG photo.', 'bad'); }
 });
-$('#b_sealDel').addEventListener('click', () => { if (confirm('Remove the signature from all new PDFs?')) keep({ id: SETTINGS, seal: null, updatedAt: Date.now() }); });
+$('#b_sealDel').addEventListener('click', () => { if (confirm('Remove the signature from all new PDFs?')) keep({ ...settings(), id: SETTINGS, seal: null, updatedAt: Date.now() }); });
 
 /* ---------- plain text for WhatsApp ---------- */
 const asText = b => [`*${b.heading}*`, typeName(b), `Date: ${showDate(b.date)}${b.no ? `   Bill No: ${b.no}` : ''}`, `To: ${b.to}`, '',
@@ -328,32 +324,55 @@ $('#b_list').addEventListener('click', async e => {
   if (a === 'copy') { const { updatedAt, ...rest } = b; open({ ...rest, id: crypto.randomUUID(), no: nextNo(), date: today() }, 'New bill made from the old one. Change what you need.'); }
 });
 
+/* ---------- setup and sign-in ---------- */
+function showSetup() {
+  if (document.activeElement?.closest?.('#b_setup')) return; // do not overwrite what is being typed
+  $('#b_url').value = setup.url || ''; $('#b_key').value = setup.key || ''; $('#b_gemini').value = settings().geminiKey || '';
+  $('#b_setupNow').textContent = `Supabase: ${db.configured() ? 'ready' : 'not set up'} · Gemini: ${settings().geminiKey ? 'ready' : 'not set up'}`;
+}
+/** Once Supabase is set up, nothing of the bills shows until the owner has signed in. */
+function gate() {
+  const locked = db.configured() && !db.signedIn();
+  $('#b_login').hidden = !locked; $('#b_app').hidden = locked;
+  $('#b_who').hidden = !db.signedIn(); $('#b_email_now').textContent = db.who();
+}
+$('#b_setupSave').addEventListener('click', async () => {
+  const url = db.tidyURL($('#b_url').value), key = $('#b_key').value.trim(), geminiKey = $('#b_gemini').value.trim();
+  const out = (m, c) => { $('#b_setupStatus').textContent = m; $('#b_setupStatus').className = 'status ' + c; };
+  const wrong = (url || key) && db.checkSetup(url, key);
+  if (wrong) return out(wrong, 'bad');
+  let model = setup.model;
+  if (geminiKey && geminiKey !== settings().geminiKey) { out('Checking the Gemini key…', ''); try { model = await checkKey(geminiKey); } catch (e) { return out(e.message, 'bad'); } }
+  setup = { url, key, model }; store.set(SETUP, setup); db.configure(url, key);
+  if (geminiKey !== (settings().geminiKey || '')) keep({ ...settings(), id: SETTINGS, geminiKey, updatedAt: Date.now() }); else sync();
+  document.activeElement?.blur(); showSetup(); gate();
+  out(`Saved.${geminiKey ? ` Gemini works, using ${model}.` : ''}${db.configured() && !db.signedIn() ? ' Now sign in above.' : ''}`, 'ok');
+});
+$('#b_loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const out = (m, c) => { $('#b_loginStatus').textContent = m; $('#b_loginStatus').className = 'status ' + c; };
+  out('Signing in…', '');
+  try { await db.signIn($('#b_email').value.trim(), $('#b_pass').value); $('#b_pass').value = ''; out('', ''); gate(); render(); await sync(); } catch (err) { out(err.message, 'bad'); }
+});
+$('#b_out').addEventListener('click', async () => {
+  if (!confirm('Sign out and remove the bills from this device? They stay in Supabase.')) return;
+  try { await db.syncRecords(remote => { const known = new Map(remote.map(b => [b.id, b.updatedAt])); return store.get(KEY, []).filter(b => !(known.get(b.id) >= b.updatedAt)); }); }
+  catch (e) { return where(`Not signed out, because some bills may be only on this device: ${e.message}.`, 'bad'); }
+  await db.signOut(); all = []; bill = null; $('#b_rough').value = '';
+  localStorage.removeItem(KEY); localStorage.removeItem(DRAFT); render(); renderSaved(); showSetup(); gate();
+});
+
 /* ---------- start ---------- */
 $('#b_headings').innerHTML = HEADINGS.map(h => `<option value="${esc(h)}">`).join('');
-const DRIVE_ID = /^[\w-]+\.apps\.googleusercontent\.com$/;
-function showSetup() {
-  $('#b_client').value = setup.clientId || ''; $('#b_gemini').value = setup.geminiKey || '';
-  $('#b_sync').hidden = !setup.clientId;
-  $('#b_setupNow').textContent = `Drive: ${setup.clientId ? 'ready' : 'not set up'} · Gemini: ${setup.geminiKey ? setup.model || 'ready' : 'not set up'}`;
-}
-$('#b_origin').textContent = location.origin;
-$('#b_setupSave').addEventListener('click', async () => {
-  const clientId = $('#b_client').value.trim(), geminiKey = $('#b_gemini').value.trim(), out = (m, c) => { $('#b_setupStatus').textContent = m; $('#b_setupStatus').className = 'status ' + c; };
-  if (clientId && !DRIVE_ID.test(clientId)) return out('The Client ID should end with .apps.googleusercontent.com', 'bad');
-  setup = { clientId, geminiKey, ...(geminiKey === setup.geminiKey ? { model: setup.model } : {}) }; store.set(SETUP, setup); showSetup();
-  out('Saved on this device.', 'ok');
-  drive.prepare(clientId).then(sync).catch(e => out(e.message, 'bad'));
-  if (!geminiKey) return;
-  try { setup.model = await checkKey(geminiKey); store.set(SETUP, setup); showSetup(); out(`Saved. Gemini works, using ${setup.model}.`, 'ok'); } catch (e) { out(e.message, 'bad'); }
-});
-$('#b_sync').addEventListener('click', () => signIn().then(sync).catch(e => where(e.message, 'bad')));
-$('#connectBtn').addEventListener('click', () => started && sync());
+const site = $('main').dataset;
+if (!setup.url && site.supabaseUrl) setup = { ...setup, url: site.supabaseUrl, key: site.supabaseKey };
+db.configure(setup.url || '', setup.key || '');
 let started = false;
 document.querySelector('[data-tab=bills]').addEventListener('click', () => {
   document.querySelectorAll('#b_edit textarea').forEach(grow);
   if (started) return;
   started = true; loadKit().catch(() => {}); // load early: phones allow sharing only right after a tap
-  drive.prepare(setup.clientId).then(sync).catch(e => where(e.message, 'bad'));
+  sync();
 });
 bill = store.get(DRAFT, null);
-showSetup(); render(); renderSaved();
+showSetup(); gate(); render(); renderSaved();

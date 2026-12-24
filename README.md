@@ -52,7 +52,7 @@ Saving works without any server: the page commits `src/data/services.json` and t
 Private tool, not linked from the website: a rough note becomes an editable quotation or cash bill, then a PDF (share or download) or a Word file. Numbers run on from 580.
 
 - `src/admin/bill-text.js` reads the note, prices and totals and holds the built-in English wording. `bill-ai.js` improves the wording with the owner's own Gemini key (prices and customer details are not sent). `bill-docx.js` writes the Word file. `bills.js` is the page and the PDF.
-- **This repository and website are public. Never commit bills, customer names, signatures or keys here.** Bills stay in the browser and in a private store: `bill-github.js` (a private `sivam-bills` repository) or `bill-drive.js` (Google Drive).
+- **This repository and website are public. Never commit bills, customer names, signatures or keys here.** Bills stay in the browser and in the owner's Supabase project (`bill-supabase.js`), behind a sign-in. `supabase/bills.sql` creates the table and its row level security. Only the project URL and publishable key may be used in the page, never a secret or `service_role` key.
 - Tests: `node --test 'tests/*.test.mjs'`
 
 ### SEO
