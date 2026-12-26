@@ -38,6 +38,10 @@
     "repo": "sivam-website-",
     "branch": "main"
   },
+  "supabase": {
+    "url": "",
+    "publishableKey": ""
+  },
   "quote": {
     "en": "We make your dreams become memories.",
     "by": "Sivam Events & Decors"

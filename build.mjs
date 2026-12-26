@@ -1,6 +1,6 @@
 // Sivam Events & Decors — zero-dependency static site build.
 // Usage: node build.mjs   → writes ./dist
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -295,11 +295,11 @@ page({ path: '/share/', title: 'Sivam Events & Decors, Thanjavur | Call, WhatsAp
 page({ path: '/404.html', title: 'Page not found | Sivam Events & Decors', description: 'This page could not be found.', body: fill(read('pages/404.html'), pageCtx), noindex: true, bodyClass: 'is-post' });
 
 /* ---------- admin (not indexed, standalone) ---------- */
-write('admin/index.html', withBase(fill(read('admin/index.html'), { css: minCss, ...site.github, base: BASE_PATH })));
+write('admin/index.html', withBase(fill(read('admin/index.html'), { css: minCss, ...site.github, supabaseUrl: site.supabase.url, supabaseKey: site.supabase.publishableKey, base: BASE_PATH })));
 write('data/media.json', JSON.stringify(media, null, 2));
 write('data/instagram.json', JSON.stringify(ig, null, 2));
 write('data/posts.json', JSON.stringify(rawPosts.map(({ md, ...m }) => ({ ...m, md }))));
-copyFileSync(join(SRC, 'admin/admin.js'), join(OUT, 'admin/admin.js'));
+for (const f of ['admin.js', 'bills.js', 'bill-text.js', 'bill-docx.js', 'bill-supabase.js', 'bill-ai.js', 'bill-logo.png', 'vendor']) cpSync(join(SRC, 'admin', f), join(OUT, 'admin', f), { recursive: true });
 write('data/services.json', JSON.stringify(svc, null, 2));
 write('data/links.json', JSON.stringify(links, null, 2));
 
