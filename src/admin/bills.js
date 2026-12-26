@@ -180,84 +180,141 @@ const loadKit = () => (kit ||= (async () => {
   await script('vendor/jspdf.umd.min.js'); await script('vendor/jspdf.plugin.autotable.min.js');
   const font = async f => { const r = await fetch(here(f)); if (!r.ok) throw new Error('Could not load the bill font or logo.'); let s = ''; for (const x of new Uint8Array(await r.arrayBuffer())) s += String.fromCharCode(x); return btoa(s); };
   const [bold, normal, logo] = await Promise.all([font('vendor/bill-bold.ttf'), font('vendor/bill-regular.ttf'), font('bill-logo.png')]);
+  for (const [style, weight] of [['normal', '400'], ['bold', '700']]) document.fonts.add(await new FontFace('SivamTamil', `url(${here(`vendor/tamil-${style}.woff2`)})`, { weight }).load());
   return { fonts: { bold, normal }, logo: { data: `data:image/png;base64,${logo}`, w: 420, h: 480 } };
 })().catch(e => { kit = null; throw e; }));
 
-const RED = [226, 0, 16], NAVY = [31, 78, 150], BLUE = [54, 104, 186], BLACK = [0, 0, 0];
-// The bill font has English letters and ₹ only.
-const unprintable = b => [...new Set(JSON.stringify([b.to, b.heading, b.owner, b.cell, b.no, b.sections, b.notes]).match(/[^\x20-\x7E\u00A0-\u00FF–—‘’“”•…₹]/g) || [])];
+const MAROON = [142, 20, 32], GOLD = [190, 150, 82], INK = [38, 34, 34], SOFT = [104, 96, 94], LINE = [214, 203, 190], IVORY = [255, 250, 240];
+// The bill fonts have English and Tamil letters and ₹ only.
+const unprintable = b => [...new Set(JSON.stringify([b.to, b.heading, b.owner, b.cell, b.no, b.sections, b.notes]).match(/[^\x20-\x7E\u00A0-\u00FF–—‘’“”•…₹\u0B80-\u0BFF\u200B-\u200D]/g) || [])];
 
 async function makePDF(b) {
   const odd = unprintable(b);
-  if (odd.length) throw new Error(`These letters cannot be printed on the bill: ${odd.slice(0, 8).join(' ')}. Please type them in English.`);
-  const { fonts, logo } = await loadKit();
+  if (odd.length) throw new Error(`These letters cannot be printed on the bill: ${odd.slice(0, 8).join(' ')}. Please type them in English or Tamil.`);
+  const kit_ = await loadKit();
+  let doc = layout(b, 1, kit_);
+  // A bill that spills a little onto another page is set slightly smaller, if that saves the page.
+  for (const k of [.95, .9, .86]) { if (doc.getNumberOfPages() === 1) break; const d = layout(b, k, kit_); if (d.getNumberOfPages() < doc.getNumberOfPages()) doc = d; }
+  return doc.output('blob');
+}
+
+/* jsPDF cannot join Tamil letters into their right shapes, but the browser can: Tamil words are drawn by the browser
+   and placed as small sharp pictures. Everything else stays real text. */
+const TAMIL = /([\u0B80-\u0BFF\u200B-\u200D]+(?:\s+[\u0B80-\u0BFF\u200B-\u200D]+)*)/;
+const SHARP = 6; // picture pixels per point
+const pen = document.createElement('canvas').getContext('2d');
+const tamilFont = (style, size) => `${style === 'bold' ? 700 : 400} ${size * .9 * SHARP}px SivamTamil`;
+const pieces = t => t.split(TAMIL).filter(Boolean).map(x => [x, TAMIL.test(x)]);
+function widthOf(doc, t, style, size) {
+  doc.setFont('SivamBill', style).setFontSize(size);
+  return pieces(t).reduce((n, [x, tamil]) => { if (tamil) pen.font = tamilFont(style, size); return n + (tamil ? pen.measureText(x).width / SHARP : doc.getTextWidth(x)); }, 0);
+}
+function write(doc, t, x, y, style, size, color) {
+  for (const [part, tamil] of pieces(t)) {
+    const w = widthOf(doc, part, style, size);
+    if (tamil) {
+      pen.font = tamilFont(style, size);
+      const m = pen.measureText(part), up = Math.ceil(m.actualBoundingBoxAscent) + 2, down = Math.ceil(m.actualBoundingBoxDescent) + 2, side = 6;
+      const c = Object.assign(document.createElement('canvas'), { width: Math.ceil(m.width) + 2 * side, height: up + down }), g = c.getContext('2d');
+      g.font = pen.font; g.fillStyle = `rgb(${color})`; g.fillText(part, side, up);
+      doc.addImage(c.toDataURL('image/png'), 'PNG', x - side / SHARP, y - up / SHARP, c.width / SHARP, c.height / SHARP);
+    } else doc.setFont('SivamBill', style).setFontSize(size).setTextColor(...color).text(part, x, y);
+    x += w;
+  }
+  return x;
+}
+/** Breaks text into lines of { t, style, x } words. With `lead`, the service name before " – " is bold. */
+function wrap(doc, text, width, size, style = 'normal', lead = false) {
+  const at = lead ? text.indexOf(' – ') : -1, lines = [[]]; let x = 0;
+  for (const [part, st] of at > 0 ? [[text.slice(0, at), 'bold'], [text.slice(at + 1), style]] : [[text, lead ? 'bold' : style]])
+    for (const word of part.split(/\s+/).filter(Boolean)) {
+      const n = widthOf(doc, word, st, size), gap = x ? widthOf(doc, ' ', st, size) : 0;
+      if (x && x + gap + n > width) { lines.push([]); x = 0; } else x += gap;
+      lines.at(-1).push({ t: word, style: st, x }); x += n;
+    }
+  return lines;
+}
+
+/** Draws the whole bill at scale k (1 is normal size). */
+function layout(b, k, { fonts, logo }) {
   const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4', compress: true });
   for (const [style, data] of Object.entries(fonts)) { doc.addFileToVFS(`bill-${style}.ttf`, data); doc.addFont(`bill-${style}.ttf`, 'SivamBill', style); }
   doc.setProperties({ title: `${typeName(b)} ${b.no}`, author: b.heading });
-  const W = 595.28, H = 841.89, L = 36, R = W - 36;
-  let y = 48;
+  const W = 595.28, H = 841.89, L = 40, R = W - 40, TEXT = 11 * k;
+  let y = 52;
   const put = (t, x, size, color, o = {}) => {
-    doc.setFont('SivamBill', o.style || 'bold').setFontSize(size).setTextColor(...color);
-    const w = doc.getTextWidth(t), x0 = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
-    doc.text(t, x0, y);
-    if (o.line) doc.setDrawColor(...color).setLineWidth(size / 18).line(x0, y + size * .14, x0 + w, y + size * .14);
+    const style = o.style || 'bold';
+    if (o.space) doc.setCharSpace(o.space);
+    const w = widthOf(doc, t, style, size), x0 = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+    write(doc, t, x0, y, style, size, color); doc.setCharSpace(0);
     return x0 + w;
   };
-  const pair = (a, ca, t, ct, size, o = {}) => { doc.setFont('SivamBill', 'bold').setFontSize(size); const x = (W - doc.getTextWidth(a + t)) / 2; put(t, put(a, x, size, ca), size, ct, o); };
-  const room = h => { if (y + h > H - 40) { doc.addPage(); y = 52; } };
+  /** Writes wrapped text from the current line down. */
+  const flow = (t, x, width, size, color, step, style) => { for (const l of wrap(doc, t, width, size, style)) { room(step); for (const w of l) write(doc, w.t, x + w.x, y, w.style, size, color); y += step; } };
+  const rule = (color, width, x0 = L, x1 = R) => doc.setDrawColor(...color).setLineWidth(width).line(x0, y, x1, y);
+  const room = h => { if (y + h > H - 36) { doc.addPage(); y = 52; } };
+  const plain = { style: 'normal' }, mid = { align: 'center' };
 
-  doc.addImage(logo.data, 'PNG', L, 30, 70, 80);
-  put(b.heading, W / 2, 14, RED, { align: 'center', line: true }); y += 20;
-  put(b.address, W / 2, 10.5, NAVY, { align: 'center' }); y += 17;
-  pair(`Cell: ${b.cell}   E.mail: `, NAVY, b.email, NAVY, 11, { line: true }); y += 15;
-  if (b.owner) { pair('Proprietorship: ', RED, b.owner, NAVY, 11); y += 15; }
-  y += 10; put(typeName(b), W / 2, 16, NAVY, { align: 'center', line: true }); y += 30;
-  put(`Date: ${showDate(b.date)}`, L, 12.5, NAVY); if (b.no) put(`Bill No: ${b.no}`, R, 12.5, NAVY, { align: 'right' }); y += 18;
-  doc.setFontSize(12.5);
-  for (const line of doc.splitTextToSize(`To: ${b.to}`, R - L)) { put(line, L, 12.5, NAVY); y += 17; }
-  y += 6;
+  doc.addImage(logo.data, 'PNG', L, 32, 66, 75.4);
+  put(b.heading, W / 2, 17, MAROON, mid); y += 18;
+  put(b.address, W / 2, 10, SOFT, { ...mid, ...plain }); y += 14;
+  put(`Cell: ${b.cell}   |   ${b.email}`, W / 2, 10, SOFT, { ...mid, ...plain }); y += 14;
+  if (b.owner) put(`Proprietor: ${b.owner}`, W / 2, 10, SOFT, { ...mid, ...plain });
+  y = 118; rule(GOLD, 1); y += 24;
+  put(typeName(b), W / 2, 14, MAROON, { ...mid, space: 1.6 }); y += 24;
+  const label = (t, v, x) => put(v, put(`${t}  `, x, 11, SOFT, plain), 11, INK);
+  label('Date:', showDate(b.date), L);
+  if (b.no) { doc.setFont('SivamBill', 'bold').setFontSize(11); const w = doc.getTextWidth(b.no); put(b.no, R, 11, INK, { align: 'right' }); put('Bill No:', R - w - 6, 11, SOFT, { align: 'right', ...plain }); }
+  y += 17;
+  const toX = put('To:  ', L, 11, SOFT, plain);
+  if (b.to.trim()) flow(b.to, toX, R - toX, 11, INK, 15, 'bold'); else y += 15;
 
+  const serial = b.serial !== false, last = serial ? 2 : 1, NO = 40, AMT = 104, PAD = 9;
+  const cols = row => (serial ? row : row.slice(1));
   for (const s of b.sections.filter(x => x.items.length)) {
-    if (s.title) { room(90); y += 12; put(s.title, L, 13, RED, { line: true }); y += 2; }
-    const serial = b.serial !== false, cols = row => (serial ? row : row.slice(1)), last = serial ? 2 : 1;
-    const body = s.items.map((it, i) => cols([String(i + 1), it.text, it.amount]));
-    if (wantsTotal(b, s)) body.push([{ content: totalLabel(s), colSpan: last, styles: { halign: 'right', textColor: RED } }, sectionTotal(s.items).text]);
+    if (s.title) { room(90); y += 14; put(s.title, L, 12.5 * k, MAROON); y += 1; }
+    const wrapped = s.items.map(it => wrap(doc, it.text, R - L - (serial ? NO : 0) - AMT - 2 * PAD, TEXT, 'normal', true));
+    const body = s.items.map((it, i) => cols([String(i + 1), wrapped[i].map(() => 'x').join('\n'), it.amount]));
+    if (wantsTotal(b, s)) body.push([{ content: totalLabel(s), colSpan: last, styles: { halign: 'right' } }, sectionTotal(s.items).text].map(c => ({ ...(c.content ? c : { content: c }), styles: { ...c.styles, fontStyle: 'bold', textColor: MAROON, fillColor: IVORY } })));
     doc.autoTable({
-      startY: y + 6, margin: { left: L, right: L, top: 44, bottom: 44 }, theme: 'plain', rowPageBreak: 'avoid',
-      head: [cols(['S. No.', 'Particulars / Description', 'Amount (₹)'])], body,
-      styles: { font: 'SivamBill', fontStyle: 'bold', fontSize: 11.5, textColor: BLUE, cellPadding: { top: 5, bottom: 6, left: 6, right: 6 }, valign: 'middle', lineHeightFactor: 1.25 },
-      headStyles: { textColor: RED, halign: 'center' },
-      columnStyles: { ...(serial ? { 0: { cellWidth: 34, halign: 'center', textColor: RED } } : {}), [last]: { cellWidth: 92, halign: 'right', textColor: RED } },
-      didDrawCell: ({ cell: c }) => { // the double ruled lines of the Word template
-        doc.setDrawColor(...BLACK).setLineWidth(.8).rect(c.x, c.y, c.width, c.height);
-        doc.setLineWidth(.8).rect(c.x + 1.8, c.y + 1.8, c.width - 3.6, c.height - 3.6);
+      startY: y + 6, margin: { left: L, right: L, top: 44, bottom: 40 }, theme: 'grid', rowPageBreak: 'avoid',
+      head: [cols(['No.', 'Particulars', 'Amount (₹)'])], body,
+      styles: { font: 'SivamBill', fontStyle: 'normal', fontSize: TEXT, textColor: INK, lineColor: LINE, lineWidth: .6, cellPadding: { top: 4.5 * k, bottom: 4.5 * k, left: PAD, right: PAD }, valign: 'middle' },
+      headStyles: { fillColor: MAROON, textColor: IVORY, fontStyle: 'bold', lineColor: MAROON, halign: 'left' },
+      columnStyles: { ...(serial ? { 0: { cellWidth: NO, halign: 'center', textColor: SOFT } } : {}), [last]: { cellWidth: AMT, halign: 'right', fontStyle: 'bold' } },
+      didParseCell: ({ cell, section, column }) => { if (section === 'head' && column.index !== last - 1) cell.styles.halign = column.index === last ? 'right' : 'center'; },
+      willDrawCell: ({ cell, section, column, row }) => { if (section === 'body' && column.index === last - 1 && row.index < wrapped.length) cell.text = []; },
+      didDrawCell: ({ cell, section, column, row }) => {
+        if (section !== 'body' || column.index !== last - 1 || row.index >= wrapped.length) return;
+        const lines = wrapped[row.index], step = TEXT * 1.15;
+        let ly = cell.y + (cell.height - lines.length * step) / 2 + TEXT * .85;
+        for (const l of lines) { for (const w of l) write(doc, w.t, cell.x + PAD + w.x, ly, w.style, TEXT, INK); ly += step; }
       },
     });
-    y = doc.lastAutoTable.finalY + 18;
+    y = doc.lastAutoTable.finalY + 16 * k;
     const w = wordsLine(b, s);
-    if (w) { doc.setFont('SivamBill', 'bold').setFontSize(11.5); const ls = doc.splitTextToSize(`Amount in words: ${w}`, R - L); room(ls.length * 15); for (const l of ls) { put(l, L, 11.5, NAVY); y += 15; } y += 4; }
+    if (w) { flow(`Amount in words: ${w}`, L, R - L, TEXT, INK, 14 * k); y += 2; }
   }
 
   if (b.notes.length) {
-    room(60); y += 10; put('IMPORTANT NOTES', L, 13, RED); y += 18;
+    room(50); y += 10 * k; put('Important Notes', L, 12 * k, MAROON); y += 16 * k;
+    const size = 10.5 * k, step = 13.5 * k;
     b.notes.forEach((n, i) => {
-      doc.setFont('SivamBill', 'normal').setFontSize(11.5);
-      const ls = doc.splitTextToSize(n, R - L - 18); room(ls.length * 15);
-      put(`${i + 1}.`, L, 11.5, BLACK, { style: 'normal' });
-      for (const l of ls) { put(l, L + 18, 11.5, BLACK, { style: 'normal' }); y += 15; }
-      y += 3;
+      room(step * 2); put(`${i + 1}.`, L, size, MAROON);
+      flow(n, L + 18, R - L - 18, size, INK, step);
+      y += 2.5 * k;
     });
   }
   const sign = seal();
   if (sign) {
-    const k = Math.min(120 / sign.w, 64 / sign.h), w = sign.w * k, h = sign.h * k;
-    room(h + 24); y += 8; doc.addImage(sign.data, 'PNG', R - 75 - w / 2, y, w, h); y += h + 12;
-    put('Authorised Signature', R - 75, 10.5, NAVY, { align: 'center' });
+    const f = Math.min(120 / sign.w, 60 / sign.h), w = sign.w * f, h = sign.h * f;
+    room(h + 24); y += 4; doc.addImage(sign.data, 'PNG', R - 65 - w / 2, y, w, h); y += h + 12;
+    put('Authorised Signature', R - 65, 10, SOFT, { align: 'center', ...plain });
   }
-  room(70); y = Math.max(y + 34, Math.min(y + 60, H - 70));
-  put('Thank you!', W / 2, 16, RED, { align: 'center' }); y += 19;
-  put('Thank you for choosing Sivam Decoration & Events. We look forward to serving you again!', W / 2, 10.5, BLACK, { align: 'center' });
-  return doc.output('blob');
+  room(38 * k); y += 12 * k;
+  rule(GOLD, .8, W / 2 - 60, W / 2 + 60); y += 16 * k;
+  put('Thank you for choosing Sivam Decoration & Events. We look forward to serving you again!', W / 2, 10 * k, MAROON, mid);
+  return doc;
 }
 const fileName = (b, ext) => `${typeName(b) === 'CASH BILL' ? 'Cash Bill' : 'Quotation'} ${b.no} ${b.to}`.replace(/[^\w\s-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) + ext;
 function download(blob, name) {

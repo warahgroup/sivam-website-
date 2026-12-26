@@ -1,19 +1,28 @@
 /* Writes the bill as a Word file (.docx) in the same look as the PDF. A .docx is a zip of XML files;
    the zip here is uncompressed, which Word accepts and which needs no library. */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
-const RED = 'E20010', NAVY = '1F4E96', BLUE = '3668BA';
-const run = (t, { size = 11.5, color = '000000', bold = true, line = false } = {}) => `<w:r><w:rPr>${bold ? '<w:b/>' : ''}<w:color w:val="${color}"/><w:sz w:val="${size * 2}"/>${line ? '<w:u w:val="single"/>' : ''}</w:rPr><w:t xml:space="preserve">${esc(t)}</w:t></w:r>`;
-const para = (runs, { align = 'left', after = 60, before = 0, next = false, tab = false, indent = false } = {}) => `<w:p><w:pPr>${next ? '<w:keepNext/>' : ''}${tab ? '<w:tabs><w:tab w:val="right" w:pos="10460"/></w:tabs>' : ''}<w:spacing w:before="${before}" w:after="${after}"/>${indent ? '<w:ind w:left="360" w:hanging="360"/>' : ''}<w:jc w:val="${align}"/></w:pPr>${runs}</w:p>`;
-const cell = (t, width, { align = 'left', color = BLUE, span = 1 } = {}) => `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ''}<w:vAlign w:val="center"/></w:tcPr>${para(run(t, { color }), { align, before: 60, after: 60 })}</w:tc>`;
+const MAROON = '8E1420', GOLD = 'BE9652', INK = '262222', SOFT = '68605E', LINE = 'D6CBBE', IVORY = 'FFFAF0';
+const TAMIL = /([\u0B80-\u0BFF\u200B-\u200D]+(?:\s+[\u0B80-\u0BFF\u200B-\u200D]+)*)/;
+const run = (text, { size = 11, color = INK, bold = true, space = 0 } = {}) => String(text).split(TAMIL).filter(Boolean).map(t => { // Tamil parts get Word's own Tamil font
+  const tamil = TAMIL.test(t), font = '<w:rFonts w:ascii="Nirmala UI" w:hAnsi="Nirmala UI" w:cs="Nirmala UI"/>', pt = Math.round(size * (tamil ? 1.8 : 2));
+  return `<w:r><w:rPr>${tamil ? font : ''}${bold ? '<w:b/><w:bCs/>' : ''}<w:color w:val="${color}"/>${space ? `<w:spacing w:val="${space}"/>` : ''}<w:sz w:val="${pt}"/><w:szCs w:val="${pt}"/>${tamil ? '<w:cs/><w:lang w:bidi="ta-IN"/>' : ''}</w:rPr><w:t xml:space="preserve">${esc(t)}</w:t></w:r>`;
+}).join('');
+const para = (runs, { align = 'left', after = 60, before = 0, next = false, tab = false, indent = false, rule = false } = {}) => `<w:p><w:pPr>${next ? '<w:keepNext/>' : ''}${rule ? `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="8" w:color="${GOLD}"/></w:pBdr>` : ''}${tab ? '<w:tabs><w:tab w:val="right" w:pos="10460"/></w:tabs>' : ''}<w:spacing w:before="${before}" w:after="${after}"/>${indent ? '<w:ind w:left="360" w:hanging="360"/>' : ''}<w:jc w:val="${align}"/></w:pPr>${runs}</w:p>`;
+const cell = (t, width, { align = 'left', color = INK, span = 1, bold = false, fill = '' } = {}) => {
+  const at = bold ? -1 : String(t).indexOf(' – '); // the service name stands out in bold
+  const runs = at > 0 ? run(t.slice(0, at), { color }) + run(t.slice(at), { color, bold: false }) : run(t, { color, bold: bold || align === 'left' });
+  return `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ''}${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ''}<w:vAlign w:val="center"/></w:tcPr>${para(runs, { align, before: 70, after: 70 })}</w:tc>`;
+};
 const row = (cells, head) => `<w:tr><w:trPr><w:cantSplit/>${head ? '<w:tblHeader/>' : ''}</w:trPr>${cells}</w:tr>`;
 
 function table(s, serial) {
-  const COLS = serial ? [680, 7940, 1840] : [0, 8620, 1840], no = t => (serial ? cell(t, COLS[0], { align: 'center', color: RED }) : '');
-  const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(b => `<w:${b} w:val="double" w:sz="4" w:space="0" w:color="000000"/>`).join('');
-  return `<w:tbl><w:tblPr><w:tblW w:w="10460" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${COLS.filter(Boolean).map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`
-    + row(no('S. No.') + cell('Particulars / Description', COLS[1], { align: 'center', color: RED }) + cell('Amount (₹)', COLS[2], { align: 'center', color: RED }), true)
-    + s.items.map((it, i) => row(no(i + 1) + cell(it.text, COLS[1]) + cell(it.amount, COLS[2], { align: 'right', color: RED }))).join('')
-    + (s.total ? row(cell(s.totalLabel, COLS[0] + COLS[1], { align: 'right', color: RED, span: serial ? 2 : 1 }) + cell(s.total, COLS[2], { align: 'right', color: RED })) : '') + '</w:tbl>';
+  const COLS = serial ? [760, 7620, 2080] : [0, 8380, 2080], no = (t, o) => (serial ? cell(t, COLS[0], { align: 'center', color: SOFT, ...o }) : '');
+  const borders = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(b => `<w:${b} w:val="single" w:sz="4" w:space="0" w:color="${LINE}"/>`).join('');
+  const head = { color: IVORY, fill: MAROON, bold: true }, sum = { color: MAROON, fill: IVORY, bold: true, align: 'right' };
+  return `<w:tbl><w:tblPr><w:tblW w:w="10460" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="150" w:type="dxa"/><w:right w:w="150" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${COLS.filter(Boolean).map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`
+    + row(no('No.', head) + cell('Particulars', COLS[1], head) + cell('Amount (₹)', COLS[2], { ...head, align: 'right' }), true)
+    + s.items.map((it, i) => row(no(i + 1) + cell(it.text, COLS[1]) + cell(it.amount, COLS[2], { align: 'right', bold: true }))).join('')
+    + (s.total ? row(cell(s.totalLabel, COLS[0] + COLS[1], { ...sum, span: serial ? 2 : 1 }) + cell(s.total, COLS[2], sum)) : '') + '</w:tbl>';
 }
 function picture({ w, h }, id, maxW, maxH, corner = false) {
   const k = Math.min(maxW / w, maxH / h) * 12700, cx = Math.round(w * k), cy = Math.round(h * k);
@@ -43,22 +52,21 @@ function zip(files) {
 
 /** b: the bill with typeName, a printable date, and per section total / totalLabel / words already worked out. */
 export function makeDocx(b) {
-  const mid = { align: 'center' };
+  const mid = { align: 'center' }, soft = { size: 10, color: SOFT, bold: false }, label = t => run(t, { color: SOFT, bold: false });
   const body = [
-    para(picture(b.logo, 3, 70, 80, true) + run(b.heading, { size: 14, color: RED, line: true }), mid),
-    para(run(b.address, { size: 10.5, color: NAVY }), mid),
-    para(run(`Cell: ${b.cell}   E.mail: `, { size: 11, color: NAVY }) + run(b.email, { size: 11, color: NAVY, line: true }), mid),
-    b.owner && para(run('Proprietorship: ', { size: 11, color: RED }) + run(b.owner, { size: 11, color: NAVY }), mid),
-    para(run(b.typeName, { size: 16, color: NAVY, line: true }), { ...mid, before: 160, after: 160 }),
-    para(run(`Date: ${b.date}`, { size: 12.5, color: NAVY }) + (b.no ? '<w:r><w:tab/></w:r>' + run(`Bill No: ${b.no}`, { size: 12.5, color: NAVY }) : ''), { tab: true }),
-    para(run(`To: ${b.to}`, { size: 12.5, color: NAVY }), { after: 160 }),
+    para(picture(b.logo, 3, 66, 76, true) + run(b.heading, { size: 17, color: MAROON }), mid),
+    para(run(b.address, soft), mid),
+    para(run(`Cell: ${b.cell}   |   ${b.email}`, soft), mid),
+    para(run(b.owner ? `Proprietor: ${b.owner}` : ' ', soft), { ...mid, rule: true }),
+    para(run(b.typeName, { size: 14, color: MAROON, space: 30 }), { ...mid, before: 200, after: 160 }),
+    para(label('Date:  ') + run(b.date) + (b.no ? '<w:r><w:tab/></w:r>' + label('Bill No:  ') + run(b.no) : ''), { tab: true }),
+    para(label('To:  ') + run(b.to), { after: 140 }),
     ...b.sections.flatMap(s => [
-      s.title && para(run(s.title, { size: 13, color: RED, line: true }), { before: 160, after: 100, next: true }),
-      table(s, b.serial !== false), para(s.words ? run(`Amount in words: ${s.words}`, { color: NAVY }) : '', { before: 100 })]),
-    ...(b.notes.length ? [para(run('IMPORTANT NOTES', { size: 13, color: RED }), { before: 160, after: 100, next: true }), ...b.notes.map((n, i) => para(run(`${i + 1}.  ${n}`, { bold: false }), { indent: true }))] : []),
-    b.seal && para(picture(b.seal, 1, 120, 64), { align: 'right', before: 200, next: true }), b.seal && para(run('Authorised Signature', { size: 10.5, color: NAVY }), { align: 'right' }),
-    para(run('Thank you!', { size: 16, color: RED }), { ...mid, before: 480 }),
-    para(run('Thank you for choosing Sivam Decoration & Events. We look forward to serving you again!', { size: 10.5 }), mid),
+      s.title && para(run(s.title, { size: 12.5, color: MAROON }), { before: 160, after: 100, next: true }),
+      table(s, b.serial !== false), para(s.words ? run(`Amount in words: ${s.words}`, { bold: false }) : '', { before: 80 })]),
+    ...(b.notes.length ? [para(run('Important Notes', { size: 12, color: MAROON }), { before: 80, after: 80, next: true }), ...b.notes.map((n, i) => para(run(`${i + 1}.  `, { size: 10.5, color: MAROON }) + run(n, { size: 10.5, bold: false }), { indent: true, after: 40 }))] : []),
+    b.seal && para(picture(b.seal, 1, 120, 60), { align: 'right', before: 160, next: true }), b.seal && para(run('Authorised Signature', soft), { align: 'right' }),
+    para(run('Thank you for choosing Sivam Decoration & Events. We look forward to serving you again!', { size: 10, color: MAROON }), { ...mid, before: 240 }),
   ].filter(Boolean).join('');
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', PKG = 'http://schemas.openxmlformats.org/package/2006';
   return zip([

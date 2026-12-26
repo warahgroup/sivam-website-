@@ -3,6 +3,7 @@ Third-party files used by the Bills tab
 jspdf.umd.min.js: jsPDF 4.2.1, MIT
 jspdf.plugin.autotable.min.js: jsPDF-AutoTable 5.0.9, MIT
 bill-bold.ttf, bill-regular.ttf: a cut-down, renamed copy of the Carlito font (English letters and the rupee sign), licence below
+tamil-normal.woff2, tamil-bold.woff2: Noto Sans Tamil, Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil), SIL Open Font License 1.1 (same licence text as below)
 
 Copyright (c) 2010-2013 by tyPoland Lukasz Dziedzic with Reserved Font Name "Carlito".
 

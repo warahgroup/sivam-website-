@@ -22,7 +22,7 @@ test('the example note becomes a full quotation', () => {
   assert.equal(b.sections.length, 1);
   assert.deepEqual(b.sections[0].items.map(i => i.amount), ['60,000', '50,000', '30,000', 'FREE', '10,000']);
   assert.match(b.sections[0].items[0].text, /^Stage Decoration – .*sofa, mat arrangement, lighting, and a combination of original and artificial flowers/);
-  assert.match(b.sections[0].items[1].text, /^Next-Day Manavarai Decoration – /);
+  assert.match(b.sections[0].items[1].text, /^Next-Day Manavarai \(மணவறை\) Decoration – /);
   assert.equal(sectionTotal(b.sections[0].items).text, '₹1,50,000');
   assert.deepEqual(b.notes.map(n => n.text), [NOTES.negotiable]);
 });
@@ -55,4 +55,8 @@ test('a pasted table keeps its exact wording', () => {
   assert.equal(b.serial, false); assert.equal(b.statedTotal, 6000);
   const n = parseBill('| S. No. | Particulars | Amount |\n|---|---|---:|\n| 1 | DJ setup | 15,000 |\n| | **TOTAL AMOUNT** | **₹15,000** |');
   assert.deepEqual([n.serial, n.sections[0].items, n.statedTotal], [true, [{ text: 'DJ setup', amount: '15,000' }], 15000]);
+});
+
+test('Tamil names are spelled right, with Tamil in brackets', () => {
+  assert.match(describe('nagaswaram medium'), /^Nadaswaram \(நாதஸ்வரம்\) – /); assert.match(describe('chendai melam 12 members'), /^Chenda Melam \(செண்டை மேளம்\) – /);
 });

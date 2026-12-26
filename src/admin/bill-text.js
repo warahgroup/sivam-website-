@@ -66,7 +66,7 @@ const SPELL = [
   [/\bman[ae]?v[ae]?r[ae]i?\b/gi, 'manavarai'], [/\bor[gi]+[ia]?n[ia]l\b/gi, 'original'], [/\bart[ia]?fi[csa]+i?[ae]?l\b/gi, 'artificial'],
   [/\b(flwrs?|flowrs?|flowres|folwers?)\b/gi, 'flowers'], [/\b(lightning|lighitng|ligh?ti?ng|lightings)\b/gi, 'lighting'], [/\b(sopha|soffa|sofaa)\b/gi, 'sofa'],
   [/\b(enterance|entrence|entrace|entrnce)\b/gi, 'entrance'], [/\b(recption|reciption|recieption|receptin)\b/gi, 'reception'], [/\b(pand[eh]+a?l|panthal|pandhal)\b/gi, 'pandal'],
-  [/\b(jadh?ari|jathari|jadhri)\b/gi, 'jadari'], [/\b(nadh?aswaram|nathaswaram|nadaswram)\b/gi, 'nadaswaram'], [/\b(senda|sendai|chendai|chanda)\s+m[ea]la[mn]\b/gi, 'chenda melam'],
+  [/\b(jadh?ari|jathari|jadhri)\b/gi, 'jadari'], [/\b(nadh?aswaram|nathaswaram|nadaswram|nagas?h?waram|nagaswaram|nadh?asvaram)\b/gi, 'nadaswaram'], [/\b(senda|sendai|chendai|chanda)\s+m[ea]la[mn]\b/gi, 'chenda melam'],
   [/\b(transpot|tranport|trasport|transportion|transpotation|transportaion)\b/gi, 'transport'], [/\b(deco|decor|decration|decoraton|decortion|decaration|decorations)\b/gi, 'decoration'],
   [/\bpedastal\b/gi, 'pedestal'], [/\b(garlend|garlant)\b/gi, 'garland'], [/\b(welcom|wellcome)\b/gi, 'welcome'], [/\b(selfi|selfe)\b/gi, 'selfie'], [/\bbaloon/gi, 'balloon'],
   [/\b(genrator|generater)\b/gi, 'generator'], [/\b(cei?ling|cieling)\b/gi, 'ceiling'], [/\bcarpert\b/gi, 'carpet'], [/\bnxt\b/gi, 'next'], [/\bkuthuvilakku\b/gi, 'kuthu vilakku'],
@@ -75,7 +75,7 @@ const SPELL = [
 export const fixSpelling = s => SPELL.reduce((t, [re, to]) => t.replace(re, to), s.replace(/\s+/g, ' ').trim());
 
 /* ---------- descriptions ---------- */
-// [pattern, title, sentence, true when the look follows a selected design]
+// Tamil names carry the Tamil spelling in brackets. [pattern, title, sentence, true when the look follows a selected design]
 const SERVICES = [
   [/\b(premium |wedding |bridal )?car\b(?= (for|bride|decoration|arrangement))|\bpremium car\b/i, 'Premium Car for Bride & Groom', 'Premium car arrangement for the bride and groom'],
   [/\b(van|vehicle) (expense|charge|rent)s?\b/i, 'Van Expense', 'Vehicle charges for decoration materials and equipment'],
@@ -85,18 +85,18 @@ const SERVICES = [
   [/\bfire( entry)?( effect)?\b/i, 'Fire Entry Effect', 'Special fire effect for the bride and groom entrance'],
   [/\bdance( entry| performance| team)?\b/i, 'Dance Performance', 'Dance performance for the event'],
   [/\bdj( setup| sound| music)*\b/i, 'DJ Setup', 'DJ sound system and music arrangement'],
-  [/\bchenda melam\b/i, 'Chenda Melam', 'Traditional Chenda Melam performance'],
-  [/\bnadaswaram\b/i, 'Nadaswaram', 'Traditional Nadaswaram music arrangement'],
+  [/\bchenda melam\b/i, 'Chenda Melam (செண்டை மேளம்)', 'Traditional Chenda Melam performance'],
+  [/\bnadaswaram\b/i, 'Nadaswaram (நாதஸ்வரம்)', 'Traditional Nadaswaram music arrangement'],
   [/\bgenda garland team\b/i, 'Genda Garland Team', 'Genda garland team arrangement'],
   [/\bmath?u malai\b/i, 'Mathu Malai', 'Traditional wedding garland arrangement'],
   [/\b((bride|groom)( (and|&) (bride|groom))? )?garlands?\b/i, 'Bride & Groom Garland', 'Garland arrangement for the bride and groom'],
   [/\b(robotic |robot )elephants?\b/i, 'Robotic Elephant', 'Robotic elephant arrangement at the entrance'],
   [/\bgo ?pro( coverage)?\b/i, 'GoPro Coverage', 'GoPro video coverage of the wedding ceremony'],
-  [/\b(jadari|poo pandal|flower pandal)( \(?(and |& )?(jadari|poo pandal)\)?)?( decoration)?\b/i, 'Jadari (Poo Pandal Decoration)', 'Traditional floral pandal decoration'],
+  [/\b(jadari|poo pandal|flower pandal)( \(?(and |& )?(jadari|poo pandal)\)?)?( decoration)?\b/i, 'Jadari Poo Pandal (பூப்பந்தல்)', 'Traditional floral pandal decoration'],
   [/\b(house|home|veetu) pandal\b/i, 'House Pandal', 'Pandal arrangement at the house'],
   [/\bvalamaram\b/i, 'Valamaram', 'Decorative Valamaram arrangement'],
-  [/\bkuthu vilakku\b/i, 'Kuthu Vilakku', 'Traditional lamp arrangement'],
-  [/\bmanavarai( decoration| setup| stage)*\b/i, 'Manavarai Decoration', 'Complete traditional manavarai setup', true],
+  [/\bkuthu vilakku\b/i, 'Kuthu Vilakku (குத்து விளக்கு)', 'Traditional lamp arrangement'],
+  [/\bmanavarai( decoration| setup| stage)*\b/i, 'Manavarai (மணவறை) Decoration', 'Complete traditional manavarai setup', true],
   [/\bselfie (stage|stand|point|booth)\b/i, m => `Selfie ${m[1]}`, 'Decorative photo arrangement for guests'],
   [/\bstage( (and|&) ceiling)?( decoration| setup| work)+\b|^(full |complete |big )?stage\b/i, m => (m[1] ? 'Stage & Ceiling Decoration' : 'Stage Decoration'), m => `Complete stage ${m[1] ? 'and ceiling ' : ''}setup`, true],
   [/\b(grand |big |main |welcome )?(entrance )?ramp arch\b/i, 'Entrance Ramp Arch', 'Entrance arch with ramp decoration', true],
