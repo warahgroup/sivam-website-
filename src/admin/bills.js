@@ -58,7 +58,7 @@ const sync = () => (queue = queue.then(syncOnce).catch(e => where(`Saved on this
 let bill = null;
 const blank = () => {
   const last = saved().sort((a, b) => b.updatedAt - a.updatedAt)[0] || {};
-  return { id: crypto.randomUUID(), no: nextNo(), date: today(), type: 'quotation', ...DEFAULTS, ...(last.id ? { heading: last.heading, owner: last.owner, cell: last.cell } : {}), to: '', sections: [{ title: '', optional: false, items: [] }], notes: [], total: null, words: false, rough: '' };
+  return { id: crypto.randomUUID(), no: nextNo(), date: today(), type: 'quotation', ...DEFAULTS, ...(last.id ? { heading: last.heading, owner: last.owner, cell: last.cell } : {}), to: '', sections: [{ title: '', optional: false, items: [] }], notes: [], total: null, words: false, serial: true, rough: '' };
 };
 // Shown unless a price is missing or the services are optional; the tick box overrides it.
 const wantsTotal = (b, s) => !s.optional && s.items.length > 0 && (b.total ?? sectionTotal(s.items).complete);
@@ -77,7 +77,7 @@ function render() {
     <div class="badd"><input data-k="add" placeholder="Add an item: fog entry - 8k" aria-label="Add an item"><button type="button" class="btn btn--ghost" data-a="add"><span>Add</span></button></div>
     <p class="btotal"></p></div>`).join('');
   $('#b_notes').value = bill.notes.join('\n');
-  $('#b_words').checked = bill.words;
+  $('#b_words').checked = bill.words; $('#b_serial').checked = bill.serial !== false;
   document.querySelectorAll('#b_edit textarea').forEach(grow);
   totals();
 }
@@ -98,22 +98,22 @@ $('#b_make').addEventListener('click', async () => {
   const p = parseBill(rough);
   if (!p.sections.length) return say2('No items found. Write one item per line with its price, like “name board - 5k”.');
   if (bill?.sections.some(s => s.items.length) && !isSaved(bill) && !confirm('Replace the bill below? It is not saved.')) return;
-  const items = p.sections.flatMap(s => s.items), notes = p.notes.filter(n => n.raw), btn = $('#b_make');
+  const items = p.sections.flatMap(s => s.items), rough_ = items.filter(i => i.raw), notes = p.notes.filter(n => n.raw), btn = $('#b_make');
   let hint = '';
   btn.disabled = true;
   try {
     if (db.signedIn()) await Promise.race([sync(), new Promise(r => setTimeout(r, 4000))]); // see numbers used on other devices first
-    if (settings().geminiKey) {
+    if (settings().geminiKey && (rough_.length || notes.length)) {
       say2('Writing the bill…', '');
       try {
-        const r = await rewrite({ key: settings().geminiKey, model: setup.model, items: items.map(i => i.raw), notes: notes.map(n => n.raw), customer: p.to, cash: p.type === 'cash' });
-        items.forEach((it, i) => { it.text = r.items[i] || it.text; }); notes.forEach((n, i) => { n.text = r.notes[i] || n.text; });
+        const r = await rewrite({ key: settings().geminiKey, model: setup.model, items: rough_.map(i => i.raw), notes: notes.map(n => n.raw), customer: p.to, cash: p.type === 'cash' });
+        rough_.forEach((it, i) => { it.text = r.items[i] || it.text; }); notes.forEach((n, i) => { n.text = r.notes[i] || n.text; });
         if (r.model !== setup.model) { setup.model = r.model; store.set(SETUP, setup); showSetup(); }
       } catch (e) { hint = `${e.message} The built-in wording was used.`; }
     }
   } finally { btn.disabled = false; }
   say2(hint);
-  const b = { ...blank(), type: p.type, to: p.to, sections: p.sections.map(s => ({ ...s, items: s.items.map(({ text, amount }) => ({ text, amount })) })), notes: p.notes.map(n => n.text), rough, ...(p.no ? { no: p.no } : {}), ...(p.date ? { date: p.date } : {}) };
+  const b = { ...blank(), type: p.type, to: p.to, serial: p.serial, sections: p.sections.map(s => ({ ...s, items: s.items.map(({ text, amount }) => ({ text, amount })) })), notes: p.notes.map(n => n.text), rough, ...(p.no ? { no: p.no } : {}), ...(p.date ? { date: p.date } : {}) };
   const known = b.sections.filter(s => !s.optional).reduce((n, s) => n + sectionTotal(s.items).max, 0);
   const missing = items.filter(i => i.amount === 'To Be Confirmed').length;
   open(b, [p.statedTotal !== null && p.statedTotal !== known ? `Your note says total ${formatINR(p.statedTotal)} but the items add up to ${formatINR(known)}. Please check.` : '', missing ? `${missing} item(s) have no price.` : ''].filter(Boolean).join(' ') || 'Check the bill, then share or download it.');
@@ -132,6 +132,7 @@ $('#b_edit').addEventListener('input', e => {
   } else if (t.id === 'b_notes') bill.notes = t.value.split('\n').map(x => x.trim()).filter(Boolean);
   else if (t.id === 'b_total') bill.total = t.checked;
   else if (t.id === 'b_words') bill.words = t.checked;
+  else if (t.id === 'b_serial') bill.serial = t.checked;
   else bill[t.id.slice(2)] = t.value;
   totals(); changed();
 });
@@ -218,14 +219,15 @@ async function makePDF(b) {
 
   for (const s of b.sections.filter(x => x.items.length)) {
     if (s.title) { room(90); y += 12; put(s.title, L, 13, RED, { line: true }); y += 2; }
-    const body = s.items.map((it, i) => [String(i + 1), it.text, it.amount]);
-    if (wantsTotal(b, s)) body.push([{ content: totalLabel(s), colSpan: 2, styles: { halign: 'right', textColor: RED } }, sectionTotal(s.items).text]);
+    const serial = b.serial !== false, cols = row => (serial ? row : row.slice(1)), last = serial ? 2 : 1;
+    const body = s.items.map((it, i) => cols([String(i + 1), it.text, it.amount]));
+    if (wantsTotal(b, s)) body.push([{ content: totalLabel(s), colSpan: last, styles: { halign: 'right', textColor: RED } }, sectionTotal(s.items).text]);
     doc.autoTable({
       startY: y + 6, margin: { left: L, right: L, top: 44, bottom: 44 }, theme: 'plain', rowPageBreak: 'avoid',
-      head: [['S. No.', 'Particulars / Description', 'Amount (₹)']], body,
+      head: [cols(['S. No.', 'Particulars / Description', 'Amount (₹)'])], body,
       styles: { font: 'SivamBill', fontStyle: 'bold', fontSize: 11.5, textColor: BLUE, cellPadding: { top: 6, bottom: 7, left: 6, right: 6 }, valign: 'middle', lineHeightFactor: 1.25 },
       headStyles: { textColor: RED, halign: 'center' },
-      columnStyles: { 0: { cellWidth: 34, halign: 'center', textColor: RED }, 2: { cellWidth: 92, halign: 'right', textColor: RED } },
+      columnStyles: { ...(serial ? { 0: { cellWidth: 34, halign: 'center', textColor: RED } } : {}), [last]: { cellWidth: 92, halign: 'right', textColor: RED } },
       didDrawCell: ({ cell: c }) => { // the double ruled lines of the Word template
         doc.setDrawColor(...BLACK).setLineWidth(.8).rect(c.x, c.y, c.width, c.height);
         doc.setLineWidth(.8).rect(c.x + 1.8, c.y + 1.8, c.width - 3.6, c.height - 3.6);

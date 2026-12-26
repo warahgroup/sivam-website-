@@ -48,3 +48,11 @@ test('free transport is promised only when the note says so', () => {
 });
 
 test('amount in words uses lakh and crore', () => assert.equal(amountInWords(149400), 'Rupees One Lakh Forty Nine Thousand Four Hundred Only'));
+
+test('a pasted table keeps its exact wording', () => {
+  const b = parseBill('| Description | Amount (₹) |\n|---|---|\n| Round tables (10 tables × 600) | 6,000 |\n| Name board | FREE |\n| **TOTAL** | 6,000 |');
+  assert.deepEqual(b.sections[0].items, [{ text: 'Round tables (10 tables × 600)', amount: '6,000' }, { text: 'Name board', amount: 'FREE' }]);
+  assert.equal(b.serial, false); assert.equal(b.statedTotal, 6000);
+  const n = parseBill('| S. No. | Particulars | Amount |\n|---|---|---:|\n| 1 | DJ setup | 15,000 |\n| | **TOTAL AMOUNT** | **₹15,000** |');
+  assert.deepEqual([n.serial, n.sections[0].items, n.statedTotal], [true, [{ text: 'DJ setup', amount: '15,000' }], 15000]);
+});

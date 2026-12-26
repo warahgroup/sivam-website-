@@ -226,6 +226,16 @@ const isoDate = s => {
   if (!m || +m[2] > 12 || +m[1] > 31) return '';
   return `${m[3].length === 2 ? '20' + m[3] : m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
 };
+/** A table pasted from ChatGPT ("| DJ | 15,000 |") is already worded, so its text is kept exactly. Null for any other line. */
+function tableRow(l) {
+  if (!/^\|.*\|$/.test(l)) return null;
+  const c = l.slice(1, -1).split('|').map(x => x.trim());
+  if (c.length < 2 || c.every(x => /^:?-*:?$/.test(x)) || /^(s\.?\s*no\.?|no\.?|#|description|particulars.*|items?|services?|optional services?)$/i.test(c[0])) return {};
+  const numbered = c.length > 2 && /^\d*$/.test(c[0]);
+  const text = c[numbered ? 1 : 0], amount = c.at(-1);
+  if (/^(grand )?total\b/i.test(text)) return { total: amountValue(amount)?.[1] };
+  return text ? { numbered, item: { text, amount: parsePrice(amount) || amount || 'To Be Confirmed' } } : {};
+}
 const NUMBERED = /^\(?(\d{1,2})\s*[.)]\s*(?!\d)/, BULLET = /^[-*•]\s+/;
 
 /** Rough note -> { type, to, date, no, sections, notes, statedTotal }. Notes are { text, raw }; `raw` is the wording before any change. */
@@ -236,7 +246,7 @@ export function parseBill(raw) {
   const loose = lines.map(l => l.match(/^(\d{1,2})\s+[a-z]/i)?.[1]).filter(Boolean);
   if (loose.length > 1 && loose.every((n, i) => +n === i + 1)) lines = lines.map(l => l.replace(/^(\d{1,2})\s+(?=[a-z])/i, '$1. '));
 
-  const bill = { type: 'quotation', to: '', date: '', no: '', sections: [], notes: [], statedTotal: null };
+  const bill = { type: 'quotation', to: '', date: '', no: '', sections: [], notes: [], statedTotal: null, serial: true };
   const opts = { cash: false };
   if (lines.some(l => /^(new |make |create )?(a )?cash bill\b/i.test(l))) { bill.type = 'cash'; opts.cash = true; }
   let cur = null, optional = null, inNotes = false;
@@ -244,6 +254,12 @@ export function parseBill(raw) {
   const section = (title, opt = false) => { const s = { title, optional: opt, items: [] }; bill.sections.push(s); return s; };
 
   lines.forEach((full, i) => {
+    const row = tableRow(full);
+    if (row) {
+      if (row.total) bill.statedTotal = (bill.statedTotal || 0) + row.total;
+      if (row.item) { inNotes = false; cur ||= section(''); cur.items.push(row.item); if (!row.numbered) bill.serial = false; }
+      return;
+    }
     let l = full.replace(/^(new|make|create)\s+(a\s+)?((cash|quotation)\s+)?bill\b[\s:,\-–]*/i, '').replace(/^(cash|quotation)\s+bill\b[\s:,\-–]*$/i, '');
     if (!l) return;
     let m;
