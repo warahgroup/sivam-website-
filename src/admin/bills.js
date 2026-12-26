@@ -85,7 +85,7 @@ function totals() {
   $('#b_total').checked = bill.total ?? bill.sections.some(s => wantsTotal(bill, s));
   document.querySelectorAll('.bsec').forEach(el => {
     const s = bill.sections[el.dataset.s];
-    el.querySelector('.btotal').textContent = wantsTotal(bill, s) ? `${totalLabel(s)}: ${sectionTotal(s.items).text}` : s.optional ? 'Optional: not added to the total' : s.items.length ? 'No total: some prices are not fixed' : '';
+    el.querySelector('.btotal').textContent = wantsTotal(bill, s) ? `${totalLabel(s)}: ${sectionTotal(s.items).text}` : s.optional ? 'Optional: not added to the total' : s.items.length && bill.total !== false ? 'No total: some prices are not fixed' : '';
   });
 }
 let draftTimer;
@@ -225,7 +225,7 @@ async function makePDF(b) {
     doc.autoTable({
       startY: y + 6, margin: { left: L, right: L, top: 44, bottom: 44 }, theme: 'plain', rowPageBreak: 'avoid',
       head: [cols(['S. No.', 'Particulars / Description', 'Amount (₹)'])], body,
-      styles: { font: 'SivamBill', fontStyle: 'bold', fontSize: 11.5, textColor: BLUE, cellPadding: { top: 6, bottom: 7, left: 6, right: 6 }, valign: 'middle', lineHeightFactor: 1.25 },
+      styles: { font: 'SivamBill', fontStyle: 'bold', fontSize: 11.5, textColor: BLUE, cellPadding: { top: 5, bottom: 6, left: 6, right: 6 }, valign: 'middle', lineHeightFactor: 1.25 },
       headStyles: { textColor: RED, halign: 'center' },
       columnStyles: { ...(serial ? { 0: { cellWidth: 34, halign: 'center', textColor: RED } } : {}), [last]: { cellWidth: 92, halign: 'right', textColor: RED } },
       didDrawCell: ({ cell: c }) => { // the double ruled lines of the Word template
