@@ -1,0 +1,33 @@
+<section class="cd-hero" data-launch="{{launchAt}}" data-open="{{launchOpen}}">
+  <div class="hero__thoranam cd-thoranam" aria-hidden="true">{{thoranam}}</div>
+  <div class="hero__temple" aria-hidden="true">{{templeImgEager}}</div>
+  <div class="cd-hero__in">
+    <img class="cd-logo" src="/assets/logo/sivam-mono-red.svg" alt="" width="70" height="100">
+    <p class="cd-name"><b>Sivam</b><small>Events &amp; Decors</small></p>
+    <h1 class="cd-title" data-title>Our new website <em>opens in</em></h1>
+    <div class="cd-clock" role="timer" aria-label="Time left until the website opens" data-clock>
+      <div><b data-u="d">–</b><span>Days</span></div><div><b data-u="h">–</b><span>Hours</span></div><div><b data-u="m">–</b><span>Minutes</span></div><div><b data-u="s">–</b><span>Seconds</span></div>
+    </div>
+    <p class="cd-when" data-when>{{launchText}}</p>
+    <div class="cd-cta"><a class="btn btn--wa" href="{{waLink}}" target="_blank" rel="noopener">{{waIcon}}<span>WhatsApp us</span></a><a class="btn btn--ghost" href="{{tel1}}"><span>Call {{phone1Short}}</span></a></div>
+  </div>
+</section>
+
+<section class="cd-about" id="about">
+  <div class="frieze frieze--top" aria-hidden="true"></div>
+  <div class="cd-about__in">
+    <p class="label">About us</p>
+    <h2 class="h2">A trusted name in Thanjavur <em>for exquisite decoration.</em></h2>
+    <p>Since {{since}}, Sivam Events &amp; Decors has been building wedding stages for families across Thanjavur. We've grown into full-service event planning: weddings, receptions, corporate events, private parties and themed décor, with catering coordination and logistics handled for you.</p>
+  </div>
+  <div class="frieze frieze--bottom" aria-hidden="true"></div>
+</section>
+
+<section class="cd-do" aria-labelledby="cd-do-h">
+  <div class="cd-do__head"><h2 class="h2" id="cd-do-h">What we <em>can do</em></h2>
+    <div class="cd-nav"><button type="button" data-prev aria-label="Previous slide">←</button><span data-count>1 / {{slideCount}}</span><button type="button" data-next aria-label="Next slide">→</button></div></div>
+  <div class="cd-slides" data-slides tabindex="0" aria-label="Services slideshow">{{slides}}</div>
+  <p class="cd-more">We also do banana-leaf catering, photography and videography, and full event planning.</p>
+</section>
+
+<footer class="cd-foot"><p>{{street}}, {{city}} {{pin}}</p><p><a href="{{tel1}}">{{phone1}}</a> · <a href="{{tel2}}">{{phone2}}</a> · <a href="https://www.instagram.com/{{insta}}/" target="_blank" rel="noopener">@{{insta}}</a></p></footer>

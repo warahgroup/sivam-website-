@@ -254,7 +254,20 @@ const pageCtx = {
   marquee: svc.categories.concat(['Theme Decor', 'Pandhal', 'Valaikaapu', 'Reception']).map(c => `<span>${esc(c)}</span><i aria-hidden="true">✦</i>`).join(''),
 };
 
-page({ path: '/', title: 'Best Wedding Decoration in Thanjavur | Sivam Events & Decors, since 1998',
+/* ---------- countdown: takes the place of the home page on launch.domain until launch ---------- */
+// The full home page is kept at /home/ (noindex, not linked). autoOpen: true opens it by itself at launch.at.
+const launch = JSON.parse(read('data/launch.json'));
+const counting = BASE === `https://${launch.domain}` && !(launch.autoOpen && Date.now() >= Date.parse(launch.at));
+if (counting) {
+  const slides = svc.services.filter(s => s.image);
+  const body = fill(read('pages/countdown.html'), { launchAt: launch.at, launchText: esc(launch.text), launchOpen: launch.autoOpen ? '/home/' : '', slideCount: slides.length,
+    slides: slides.map(s => `<article class="cd-slide"><div class="cd-slide__img">${pic(s.image, `${s.title} by Sivam Events & Decors, Thanjavur`, { sizes: '(min-width: 760px) 680px, 100vw' })}</div><div class="cd-slide__txt"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></article>`).join('') });
+  const head = fill(partial('head'), { title: 'Sivam Events &amp; Decors, Thanjavur | Opening soon', description: 'Wedding and event decoration in Thanjavur since 1998. Our new website opens soon. WhatsApp or call 98942 22958.', canonical: BASE + '/', ogImage: BASE + '/assets/img/og-cover.jpg', ogType: 'website', css: minCss + read('assets/css/countdown.css'), robots: 'index,follow' });
+  write('index.html', withBase(`<!DOCTYPE html><html lang="en-IN">${head}${ld(business)}</head><body class="is-countdown"><main id="main">${body}</main><script src="/assets/js/countdown.js" defer></script></body></html>`));
+  write('assets/js/countdown.js', read('assets/js/countdown.js'));
+}
+
+page({ path: counting ? '/home/' : '/', noindex: counting, title: 'Best Wedding Decoration in Thanjavur | Sivam Events & Decors, since 1998',
   description: 'Best wedding decoration in Thanjavur since 1998: wedding stage, manavarai, entrance, flower, church, car and birthday decoration, plus catering. WhatsApp or call 98942 22958.',
   body: fill(read('pages/home.html'), pageCtx), schema: [ld(business), faqLd, ld({ '@context': 'https://schema.org', '@type': 'WebSite', url: BASE + '/', name: site.name, inLanguage: 'en-IN' })], bodyClass: 'is-home' });
 
@@ -305,7 +318,7 @@ write('data/links.json', JSON.stringify(links, null, 2));
 
 /* ---------- js, sitemap, robots ---------- */
 write('assets/js/main.js', read('assets/js/main.js').replace('__FORM_ENDPOINT__', site.formEndpoint));
-const urls = [['/', '1.0', 'weekly'], ['/wedding-decoration-services-thanjavur/', '0.9', 'weekly'], ['/journal/', '0.7', 'weekly'], ...posts.map(p => [p.url, '0.6', 'monthly', p.updated || p.date])];
+const urls = counting ? [['/', '1.0', 'daily']] : [['/', '1.0', 'weekly'], ['/wedding-decoration-services-thanjavur/', '0.9', 'weekly'], ['/journal/', '0.7', 'weekly'], ...posts.map(p => [p.url, '0.6', 'monthly', p.updated || p.date])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(([u, pr, cf, lm]) => `<url><loc>${BASE}${u}</loc><lastmod>${lm || today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('')}</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`Built ${posts.length} posts, ${svc.services.length} services → dist/ (base ${BASE})`);
