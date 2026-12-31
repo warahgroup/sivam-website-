@@ -53,3 +53,7 @@ Saving works without any server: the page commits `src/data/services.json` and t
 - schema.org `LocalBusiness` + `EventPlanner` with address, phones, service area and service catalogue; `FAQPage`; `BlogPosting` and breadcrumbs on articles.
 - Six long-form Journal posts targeting Thanjavur searches (best decorator, mahal decoration, temple-style stages, catering, valaikaapu / manjal neerattu, reception trends).
 - After launch: create a **Google Business Profile** with the same name, address and phone, add the site URL, and submit the sitemap in **Google Search Console**. Those two steps matter as much as the site itself for ranking in local "near me" searches.
+
+### Launch countdown
+
+While the site is built for the domain in `src/data/launch.json`, `/` shows a countdown page and the full home page sits at `/home/` (noindex, not linked). `autoOpen: true` sends visitors to the full site when the countdown ends. To launch by hand, set `domain` to `""`.
