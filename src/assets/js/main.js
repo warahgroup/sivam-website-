@@ -205,6 +205,7 @@
   });
   if (location.hash === '#book') open();
 
+  try { localStorage.removeItem('sivam-leads'); } catch {} // older versions kept bookings on the visitor's phone
   const err = $('.form-err', form);
   const cleanPhone = s => s.replace(/[^\d]/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
   form?.addEventListener('submit', async e => {
@@ -228,10 +229,6 @@
       if (hasEndpoint) {
         const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(lead) });
         if (!r.ok) throw new Error(r.status);
-      } else {
-        // No destination configured yet: keep a local copy so nothing is lost during testing.
-        const k = 'sivam-leads'; const all = JSON.parse(localStorage.getItem(k) || '[]'); all.push(lead); localStorage.setItem(k, JSON.stringify(all));
-        console.info('[Sivam] Booking captured (no endpoint set yet):', lead);
       }
       $('[data-done-name]').textContent = name.split(' ')[0];
       wrap.hidden = true; done.hidden = false; form.reset();

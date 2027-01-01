@@ -214,8 +214,8 @@ const ctx = {
   waIcon: svgInline('assets/svg/whatsapp.svg').trim(), waLink: wa('Hi Sivam, I would like to know about decoration for my function.'),
 };
 const fill = (tpl, extra = {}) => tpl.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => (k in extra ? extra[k] : k in ctx ? ctx[k] : m));
-function page({ path, title, description, body, schema = [], ogImage = '/assets/img/og-cover.jpg', type = 'website', noindex = false, bodyClass = '' }) {
-  const head = fill(partial('head'), { title: esc(title), description: esc(description), canonical: BASE + path, ogImage: BASE + ogImage, ogType: type, css: minCss, robots: noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' });
+function page({ path, title, description, body, schema = [], ogImage = '/assets/img/og-cover.jpg', type = 'website', noindex = false, bodyClass = '', canonical = path }) {
+  const head = fill(partial('head'), { title: esc(title), description: esc(description), canonical: BASE + canonical, ogImage: BASE + ogImage, ogType: type, css: minCss, robots: noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' });
   const html = `<!DOCTYPE html><html lang="en-IN" data-base="${BASE_PATH}">${head}${schema.join('')}</head><body class="${bodyClass}">${fill(partial('header'))}<main id="main">${body}</main>${fill(partial('footer'))}${fill(partial('book'))}<script src="/assets/js/main.js" defer></script></body></html>`;
   write(path.endsWith('/') ? path + 'index.html' : path, withBase(html));
 }
@@ -267,9 +267,12 @@ if (counting) {
   write('assets/js/countdown.js', read('assets/js/countdown.js'));
 }
 
-page({ path: counting ? '/home/' : '/', noindex: counting, title: 'Best Wedding Decoration in Thanjavur | Sivam Events & Decors, since 1998',
+const homePage = { title: 'Best Wedding Decoration in Thanjavur | Sivam Events & Decors, since 1998',
   description: 'Best wedding decoration in Thanjavur since 1998: wedding stage, manavarai, entrance, flower, church, car and birthday decoration, plus catering. WhatsApp or call 98942 22958.',
-  body: fill(read('pages/home.html'), pageCtx), schema: [ld(business), faqLd, ld({ '@context': 'https://schema.org', '@type': 'WebSite', url: BASE + '/', name: site.name, inLanguage: 'en-IN' })], bodyClass: 'is-home' });
+  body: fill(read('pages/home.html'), pageCtx), schema: [ld(business), faqLd, ld({ '@context': 'https://schema.org', '@type': 'WebSite', url: BASE + '/', name: site.name, inLanguage: 'en-IN' })], bodyClass: 'is-home' };
+// /home/ stays after launch: countdown pages still cached by browsers send visitors there.
+if (BASE === `https://${launch.domain}`) page({ ...homePage, path: '/home/', canonical: '/', noindex: counting });
+if (!counting) page({ ...homePage, path: '/' });
 
 page({ path: '/wedding-decoration-services-thanjavur/', title: 'Wedding Decoration Services in Thanjavur: Stage, Manavarai, Entrance | Sivam',
   description: 'Wedding stages, reception backdrops, welcome entrances, car decoration, garlands, catering and full event planning in Thanjavur and nearby towns.',
@@ -309,16 +312,11 @@ page({ path: '/404.html', title: 'Page not found | Sivam Events & Decors', descr
 
 /* ---------- admin (not indexed, standalone) ---------- */
 write('admin/index.html', withBase(fill(read('admin/index.html'), { css: minCss, ...site.github, base: BASE_PATH })));
-write('data/media.json', JSON.stringify(media, null, 2));
-write('data/instagram.json', JSON.stringify(ig, null, 2));
-write('data/posts.json', JSON.stringify(rawPosts.map(({ md, ...m }) => ({ ...m, md }))));
 copyFileSync(join(SRC, 'admin/admin.js'), join(OUT, 'admin/admin.js'));
-write('data/services.json', JSON.stringify(svc, null, 2));
-write('data/links.json', JSON.stringify(links, null, 2));
 
 /* ---------- js, sitemap, robots ---------- */
 write('assets/js/main.js', read('assets/js/main.js').replace('__FORM_ENDPOINT__', site.formEndpoint));
 const urls = counting ? [['/', '1.0', 'daily']] : [['/', '1.0', 'weekly'], ['/wedding-decoration-services-thanjavur/', '0.9', 'weekly'], ['/journal/', '0.7', 'weekly'], ...posts.map(p => [p.url, '0.6', 'monthly', p.updated || p.date])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(([u, pr, cf, lm]) => `<url><loc>${BASE}${u}</loc><lastmod>${lm || today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('')}</urlset>\n`);
-write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${BASE}/sitemap.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`Built ${posts.length} posts, ${svc.services.length} services → dist/ (base ${BASE})`);
