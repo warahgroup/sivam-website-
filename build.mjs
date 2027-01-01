@@ -213,6 +213,8 @@ const ctx = {
   areas: site.areaServed.join(' · '), formEndpoint: site.formEndpoint,
   waIcon: svgInline('assets/svg/whatsapp.svg').trim(), waLink: wa('Hi Sivam, I would like to know about decoration for my function.'),
 };
+// Google Analytics: only on the live domain, loaded after the page so it never slows it down
+ctx.analytics = site.analytics && BASE === `https://${JSON.parse(read('data/launch.json')).domain}` ? `<script src="/assets/js/analytics.js" data-id="${esc(site.analytics)}" defer></script>` : '';
 const fill = (tpl, extra = {}) => tpl.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => (k in extra ? extra[k] : k in ctx ? ctx[k] : m));
 function page({ path, title, description, body, schema = [], ogImage = '/assets/img/og-cover.jpg', type = 'website', noindex = false, bodyClass = '', canonical = path }) {
   const head = fill(partial('head'), { title: esc(title), description: esc(description), canonical: BASE + canonical, ogImage: BASE + ogImage, ogType: type, css: minCss, robots: noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' });
@@ -315,6 +317,7 @@ write('admin/index.html', withBase(fill(read('admin/index.html'), { css: minCss,
 copyFileSync(join(SRC, 'admin/admin.js'), join(OUT, 'admin/admin.js'));
 
 /* ---------- js, sitemap, robots ---------- */
+write('assets/js/analytics.js', read('assets/js/analytics.js'));
 write('assets/js/main.js', read('assets/js/main.js').replace('__FORM_ENDPOINT__', site.formEndpoint));
 const urls = counting ? [['/', '1.0', 'daily']] : [['/', '1.0', 'weekly'], ['/wedding-decoration-services-thanjavur/', '0.9', 'weekly'], ['/journal/', '0.7', 'weekly'], ...posts.map(p => [p.url, '0.6', 'monthly', p.updated || p.date])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(([u, pr, cf, lm]) => `<url><loc>${BASE}${u}</loc><lastmod>${lm || today}</lastmod><changefreq>${cf}</changefreq><priority>${pr}</priority></url>`).join('')}</urlset>\n`);
