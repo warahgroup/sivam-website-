@@ -1,0 +1,11 @@
+html.doors{overflow:hidden}
+html.doors::before,html.doors::after{content:"";position:fixed;z-index:9999;top:0;bottom:0;width:50.1%;background:url(/assets/logo/sivam-mono-gold.svg) center/150px auto no-repeat,linear-gradient(90deg,#430810,#7a1019 50%,#430810) center/calc(100% - 42px) calc(100% - 42px) no-repeat,linear-gradient(#c48f2a,#c48f2a) center/calc(100% - 40px) calc(100% - 40px) no-repeat,linear-gradient(#5a0b12,#5a0b12) center/calc(100% - 24px) calc(100% - 24px) no-repeat,linear-gradient(#f0c35c,#f0c35c) center/calc(100% - 20px) calc(100% - 20px) no-repeat,#430810;transition:transform .9s cubic-bezier(.5,0,.2,1)}
+html.doors::before{left:0;background-position:right -77px center,center,center,center,center;border-right:2px solid #f0c35c}
+html.doors::after{right:0;background-position:left -77px center,center,center,center,center;border-left:2px solid #f0c35c}
+html.doors.apart::before{transform:translateX(-102%)}
+html.doors.apart::after{transform:translateX(102%)}
+html.doors.slow::before,html.doors.slow::after{transition:transform 2.6s cubic-bezier(.65,0,.2,1)}
+.shower{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:none}
+.shower i{position:absolute;top:-30px;width:14px;height:18px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#f7b733,#f0922b);animation:shower 4.5s cubic-bezier(.3,.2,.7,1) both}
+.shower i:nth-child(3n){background:#d8344a;width:11px}.shower i:nth-child(4n){background:#f9e2a6}
+@keyframes shower{to{transform:translate(var(--x),112vh) rotate(var(--r))}}

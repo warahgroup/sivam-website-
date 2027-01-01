@@ -42,3 +42,5 @@
 @media (max-width:760px){.cd-slide{grid-template-columns:1fr;align-content:start}.cd-slide__img{height:auto;aspect-ratio:4/3}.cd-hero{padding-top:92px}.cd-cta .btn{padding:0 20px}}
 body.is-countdown{padding-bottom:0}
 .cd-slide__img img{transform:scale(1.04)}
+.is-last .cd-clock{animation:beat 1s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.035)}}

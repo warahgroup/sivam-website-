@@ -1,18 +1,30 @@
 /* Countdown page: clock + service slides. */
 (() => {
-  const $ = s => document.querySelector(s), hero = $('[data-launch]'), end = Date.parse(hero.dataset.launch);
+  const $ = s => document.querySelector(s), hero = $('[data-launch]'), replay = new URLSearchParams(location.search).has('opening'), end = replay ? Date.now() + 10500 : Date.parse(hero.dataset.launch);
   const units = ['d', 'h', 'm', 's'].map(u => $(`[data-u="${u}"]`));
-  let timer;
+  let timer, fetched;
+  // the doors close here and open again on the full site
+  const enter = url => {
+    const h = document.documentElement;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || (!replay && Date.now() - end > 5000)) { location.replace(url); return; }
+    try { sessionStorage.setItem('opening', '1'); } catch {}
+    units.forEach(el => { el.textContent = '00'; });
+    h.classList.add('doors', 'apart'); h.getBoundingClientRect();
+    requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove('apart')));
+    setTimeout(() => location.replace(url), 1900);
+  };
   const tick = () => {
     const left = Math.ceil((end - Date.now()) / 1000);
     if (left <= 0) {
       clearInterval(timer);
-      if (hero.dataset.open) { location.replace(hero.dataset.open); return; }
+      if (hero.dataset.open) { enter(hero.dataset.open); return; }
       hero.classList.add('is-open');
       $('[data-title]').textContent = 'We are open';
       $('[data-when]').textContent = 'Send us your date and mahal on WhatsApp and we will reply with ideas and a quote.';
       return;
     }
+    if (left <= 60 && !fetched && hero.dataset.open) { fetched = 1; const l = document.createElement('link'); l.rel = 'prefetch'; l.href = hero.dataset.open; document.head.append(l); }
+    hero.classList.toggle('is-last', left <= 10);
     const v = [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60];
     units.forEach((el, i) => { el.textContent = String(v[i]).padStart(2, '0'); });
   };
