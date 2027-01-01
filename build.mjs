@@ -273,7 +273,9 @@ const homePage = { title: 'Best Wedding Decoration in Thanjavur | Sivam Events &
   description: 'Best wedding decoration in Thanjavur since 1998: wedding stage, manavarai, entrance, flower, church, car and birthday decoration, plus catering. WhatsApp or call 98942 22958.',
   body: fill(read('pages/home.html'), pageCtx), schema: [ld(business), faqLd, ld({ '@context': 'https://schema.org', '@type': 'WebSite', url: BASE + '/', name: site.name, inLanguage: 'en-IN' })], bodyClass: 'is-home' };
 // /home/ stays after launch: countdown pages still cached by browsers send visitors there.
-if (BASE === `https://${launch.domain}`) page({ ...homePage, path: '/home/', canonical: '/', noindex: counting });
+if (BASE === `https://${launch.domain}`) page({ ...homePage, path: '/home/', canonical: '/', noindex: counting,
+  // after launch the address bar shows the main address
+  schema: [`<script>if(Date.now()>=${Date.parse(launch.at)})history.replaceState(null,'','/'+location.search+location.hash)</script>`, ...homePage.schema] });
 if (!counting) page({ ...homePage, path: '/' });
 
 page({ path: '/wedding-decoration-services-thanjavur/', title: 'Wedding Decoration Services in Thanjavur: Stage, Manavarai, Entrance | Sivam',
