@@ -264,14 +264,16 @@ if (counting) {
   const slides = svc.services.filter(s => s.image);
   const body = fill(read('pages/countdown.html'), { launchAt: launch.at, launchText: esc(launch.text), launchOpen: launch.autoOpen ? '/home/' : '', slideCount: slides.length,
     slides: slides.map(s => `<article class="cd-slide"><div class="cd-slide__img">${pic(s.image, `${s.title} by Sivam Events & Decors, Thanjavur`, { sizes: '(min-width: 760px) 680px, 100vw' })}</div><div class="cd-slide__txt"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></article>`).join('') });
-  const head = fill(partial('head'), { title: 'Sivam Events &amp; Decors, Thanjavur | Opening soon', description: 'Wedding and event decoration in Thanjavur since 1998. Our new website opens soon. WhatsApp or call 98942 22958.', canonical: BASE + '/', ogImage: BASE + '/assets/img/og-cover.jpg', ogType: 'website', css: minCss + read('assets/css/countdown.css'), robots: 'index,follow' });
-  write('index.html', withBase(`<!DOCTYPE html><html lang="en-IN">${head}${ld(business)}</head><body class="is-countdown"><main id="main">${body}</main><script src="/assets/js/countdown.js" defer></script></body></html>`));
+  const head = fill(partial('head'), { title: 'Sivam Events &amp; Decors, Thanjavur | Opening soon', description: 'Wedding and event decoration in Thanjavur since 1998. Our new website opens soon. WhatsApp or call 98942 22958.', canonical: BASE + '/', ogImage: BASE + '/assets/img/og-cover.jpg', ogType: 'website', css: minCss + read('assets/css/countdown.css') + read('assets/css/opening.css'), robots: 'index,follow' });
+  write('index.html', withBase(`<!DOCTYPE html><html lang="en-IN">${head}${ld(business)}</head><body class="is-countdown"><main id="main">${body}</main><script src="/assets/js/countdown.js?v=2" defer></script></body></html>`));
   write('assets/js/countdown.js', read('assets/js/countdown.js'));
 }
 
 const homePage = { title: 'Best Wedding Decoration in Thanjavur | Sivam Events & Decors, since 1998',
   description: 'Best wedding decoration in Thanjavur since 1998: wedding stage, manavarai, entrance, flower, church, car and birthday decoration, plus catering. WhatsApp or call 98942 22958.',
   body: fill(read('pages/home.html'), pageCtx), schema: [ld(business), faqLd, ld({ '@context': 'https://schema.org', '@type': 'WebSite', url: BASE + '/', name: site.name, inLanguage: 'en-IN' })], bodyClass: 'is-home' };
+// launch-day opening: doors part and petals fall; replay any time with /?opening
+homePage.schema.push(`<style>${read('assets/css/opening.css')}</style><script>${read('assets/js/opening.js')}</script>`);
 // /home/ stays after launch: countdown pages still cached by browsers send visitors there.
 if (BASE === `https://${launch.domain}`) page({ ...homePage, path: '/home/', canonical: '/', noindex: counting,
   // after launch the address bar shows the main address
