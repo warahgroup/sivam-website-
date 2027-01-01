@@ -2,8 +2,11 @@
 <html lang="en" data-base="{{base}}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Website admin · Sivam</title>
+<title>Sivam</title>
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Only our own script may run here and it may only talk to GitHub. Add a host to connect-src when a new service is used. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>{{css}}
 body{background:var(--sandal)}body::after{display:none}
@@ -46,21 +49,17 @@ body{background:var(--sandal)}body::after{display:none}
 .prow h3{font:400 17px/1.25 var(--serif-t);margin:0 0 4px}.prow p{font-size:13px;color:var(--ink-2);margin:0}
 .prow .actions{margin:0}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}
-[hidden]{display:none!important}
+[hidden],.is-locked .tabs,.is-locked .dirty,.is-locked [data-pane]{display:none!important}
 </style>
 </head>
-<body>
+<body class="is-locked">
 <main class="adm" data-owner="{{owner}}" data-repo="{{repo}}" data-branch="{{branch}}">
-  <div class="adm-top"><h1>Website admin</h1><a href="/" target="_blank" rel="noopener">View website →</a></div>
+  <div class="adm-top"><h1>Sivam</h1><a href="/" target="_blank" rel="noopener">View website →</a></div>
 
   <section class="panel" id="connect">
-    <h2>Connect</h2>
-    <p class="help">Changes are saved straight into the website's GitHub repository and the site rebuilds itself in about a minute. Paste a GitHub <b>fine-grained token</b> with <code>Contents: Read and write</code> on <code>{{owner}}/{{repo}}</code> only. It stays in this browser and is only ever sent to GitHub.</p>
-    <div class="row">
-      <div class="f"><label for="tok">GitHub token</label><input id="tok" type="password" autocomplete="off" placeholder="github_pat_…"></div>
-      <div class="f"><label for="br">Branch</label><input id="br" value="{{branch}}"></div>
-    </div>
-    <div class="actions"><button class="btn" id="connectBtn" type="button"><span>Connect &amp; load</span></button><button class="btn btn--ghost" id="forget" type="button"><span>Forget token</span></button><span class="status" id="cstatus"></span></div>
+    <div class="f"><label for="tok">Key</label><input id="tok" type="password" autocomplete="off"></div>
+    <input id="br" type="hidden" value="{{branch}}">
+    <div class="actions"><button class="btn" id="connectBtn" type="button"><span>Open</span></button><button class="btn btn--ghost" id="forget" type="button"><span>Forget key</span></button><span class="status" id="cstatus" role="status"></span></div>
   </section>
 
   <nav class="tabs" role="tablist">

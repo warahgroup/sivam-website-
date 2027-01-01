@@ -46,18 +46,13 @@
         const list = (await gh(`/contents/${P.blog}?ref=${encodeURIComponent(br.value)}`)).filter(f => f.name.endsWith('.md'));
         D.posts = await Promise.all(list.map(async f => parsePost(f.name, await ghFile(`${P.blog}/${f.name}`))));
         try { localStorage.setItem('sivam-gh-token', tok.value.trim()); localStorage.setItem('sivam-gh-branch', br.value); } catch {}
-        status(`Connected to ${OWNER}/${REPO} (${br.value}).`, 'ok');
-      } else await loadPublic('Showing the live website. Add a token to publish.');
-    } catch (e) { status(e.message, 'bad'); if (!D.services) await loadPublic(''); }
+        status('Connected.', 'ok');
+        document.body.classList.remove('is-locked');
+      } else { return; }
+    } catch (e) { status(e.message, 'bad'); if (!D.services) return; }
     dirty.clear(); files.clear(); deletes.clear(); changes = 0; $('#dirty').classList.remove('on');
     D.posts.sort((a, b) => b.date.localeCompare(a.date)); renderAll();
   }
-  async function loadPublic(msg) {
-    const get = n => fetch(`${B}/data/${n}.json`, { cache: 'no-store' }).then(r => r.json());
-    [D.services, D.media, D.ig, D.posts, D.links] = await Promise.all([get('services'), get('media'), get('instagram'), get('posts'), get('links')]);
-    if (msg) status(msg);
-  }
-
   /* ---------- uploads ---------- */
   const readB64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
   async function uploadImage(file, hint, max = 1600) {
@@ -272,7 +267,7 @@
   });
 
   $('#connectBtn').addEventListener('click', load);
-  $('#forget').addEventListener('click', () => { try { localStorage.removeItem('sivam-gh-token'); } catch {} tok.value = ''; status('Token removed from this browser.'); });
+  $('#forget').addEventListener('click', () => { try { localStorage.removeItem('sivam-gh-token'); } catch {} location.reload(); });
   addEventListener('beforeunload', e => { if (changes) { e.preventDefault(); e.returnValue = ''; } });
   load();
 })();
